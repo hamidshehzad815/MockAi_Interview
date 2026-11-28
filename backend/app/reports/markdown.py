@@ -2,6 +2,9 @@
 
 from app.models import Comparison, Report
 
+LESS_TESTED = (
+    "This topic isn't one of the tuned topics yet, so its questions and scores are less tested."
+)
 _COMPARED = {
     Comparison.BELOW: "below your chosen level",
     Comparison.AT: "at your chosen level",
@@ -13,9 +16,12 @@ def render_markdown(report: Report) -> str:
     level = report.level.value
     out = [f"# Interview report: {report.topic} ({level})", ""]
     out += [f"_{report.created_at:%Y-%m-%d %H:%M} UTC_", ""]
-    for note in report.notes:
+    notes = list(report.notes)
+    if not report.topic_tuned:
+        notes.append(LESS_TESTED)
+    for note in notes:
         out.append(f"> {note}")
-    if report.notes:
+    if notes:
         out.append("")
 
     if report.summary:

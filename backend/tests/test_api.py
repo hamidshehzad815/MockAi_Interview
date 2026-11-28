@@ -92,6 +92,7 @@ def test_whole_interview_through_the_api(client: TestClient, llm: ScriptedLLM) -
     assert body["state"] == "warm_up" and body["waiting_for_answer"]
     assert body["planned"] == 7 and body["answered"] == 0
     assert body["options"] == {"soft_timer": True, "disable_paste": False}
+    assert body["topic_tuned"]
     [greeting] = body["messages"]
     assert greeting["speaker"] == "interviewer" and greeting["text"].startswith("Hello")
 

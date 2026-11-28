@@ -97,6 +97,7 @@ class Report(AppModel):
     session_id: NonEmptyStr
     topic: NonEmptyStr
     level: Level
+    topic_tuned: bool  # False: not one of the tuned topics, so less tested
     created_at: UtcDatetime  # when the interview started
     planned: int = Field(ge=0)  # questions in the outline
     answered: int = Field(ge=0)

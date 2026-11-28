@@ -7,6 +7,11 @@ Section: {section}
 - Allowed dimensions: {dimensions}
 - Write {count} question(s) with these difficulties: {difficulties}
 
+Topic guide:
+<guide>
+{guide}
+</guide>
+
 Candidate profile (from the redacted resume):
 <document>
 {profile}

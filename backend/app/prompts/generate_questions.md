@@ -13,6 +13,12 @@ For each question also write:
 - `dimensions`: which of the allowed dimensions this question really tests;
 - `difficulty`: the difficulty you aimed for.
 
+Using the topic guide (between `<guide>` tags, when there is one):
+- Spread the core questions over different key areas of the guide instead of asking about one area twice.
+- Use its level notes to set what weak, solid and excellent mean, and its "strong answers include" list for the key points.
+- Its example questions are for inspiration only: write your own, don't copy them.
+- Without a guide, rely on what interviewers for this topic usually ask at this level.
+
 Using the candidate's background:
 - In the "experience" section, ask about one specific job, project or claim from the profile, and how and why they did it.
 - In other sections, you may connect a question to the profile or the job requirements, especially to job requirements the profile doesn't show.

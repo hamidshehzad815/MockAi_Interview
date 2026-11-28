@@ -26,6 +26,7 @@ from app.models import (
     new_id,
 )
 from app.prompts import load_prompt
+from app.topics import find_topic
 
 logger = logging.getLogger(__name__)
 
@@ -112,6 +113,7 @@ async def generate_section(
         profile=_as_json(setup.profile),
         job=_as_json(setup.job),
         avoid="\n".join(f"- {text}" for text in avoid_list) or "(none)",
+        guide=_guide(setup.topic),
     )
     try:
         draft = await llm.generate_json(
@@ -143,6 +145,14 @@ def _as_json(model: BaseModel | None) -> str:
 
 def _norm(text: str) -> str:
     return " ".join(text.split()).casefold()
+
+
+NO_GUIDE = "(none: this topic isn't one of the tuned topics)"
+
+
+def _guide(topic: str) -> str:
+    tuned = find_topic(topic)
+    return tuned.guide if tuned else NO_GUIDE
 
 
 def questions_from_draft(

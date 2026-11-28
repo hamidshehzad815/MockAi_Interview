@@ -26,6 +26,7 @@ from app.models import (
 )
 from app.reports import build_report, render_markdown
 from app.storage import SessionSummary
+from app.topics import find_topic
 
 router = APIRouter(prefix="/interviews")
 
@@ -44,6 +45,7 @@ class Message(BaseModel):
 class InterviewView(BaseModel):
     id: str
     topic: str
+    topic_tuned: bool  # False: not one of the tuned topics, so less tested
     level: Level
     state: SessionState
     options: InterviewOptions
@@ -72,6 +74,7 @@ def view(session: Session) -> InterviewView:
     return InterviewView(
         id=session.id,
         topic=session.setup.topic,
+        topic_tuned=find_topic(session.setup.topic) is not None,
         level=session.setup.level,
         state=session.state,
         options=session.setup.options,

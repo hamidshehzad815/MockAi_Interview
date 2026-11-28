@@ -32,6 +32,7 @@ from app.models import (
     ThreadScore,
 )
 from app.models.report import MAX_CONFIDENCE_TIPS, MAX_EVIDENCE
+from app.topics import find_topic
 
 DIMENSION_LABELS: dict[Dimension, str] = {
     Dimension.KNOWLEDGE: "Topic knowledge",
@@ -58,6 +59,7 @@ def build_report(session: Session) -> Report:
         session_id=session.id,
         topic=session.setup.topic,
         level=session.setup.level,
+        topic_tuned=find_topic(session.setup.topic) is not None,
         created_at=session.created_at,
         planned=planned,
         answered=len(threads),

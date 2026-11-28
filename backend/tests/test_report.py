@@ -213,6 +213,12 @@ def test_report_with_the_review() -> None:
     assert report.confidence_tips == ["Avoid 'maybe'.", "Say it with confidence."]
     assert report.notes == []
     assert (report.planned, report.answered) == (4, 4)
+    assert not report.topic_tuned  # "python developer" isn't a tuned topic
+    assert "less tested" in render_markdown(report)
+    s2 = session(review=review())
+    s2.setup = s2.setup.model_copy(update={"topic": "Backend developer"})
+    tuned = build_report(s2)
+    assert tuned.topic_tuned and "less tested" not in render_markdown(tuned)
 
 
 def test_report_without_the_review_uses_the_scores() -> None:

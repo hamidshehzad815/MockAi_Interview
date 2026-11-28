@@ -4,6 +4,7 @@ The LLM only writes the questions for each section (see planner.py).
 """
 
 from app.models import Dimension, InterviewPlan, InterviewSetup, Level, PlanSection
+from app.topics import find_topic
 
 WARM_UP = "warm-up"
 CORE = "core skills"
@@ -46,7 +47,10 @@ K, PS, C, B, COL, M = (
 
 def is_behavioral_topic(topic: str) -> bool:
     folded = topic.casefold()
-    return "behavioral" in folded or "behavioural" in folded
+    if "behavioral" in folded or "behavioural" in folded:
+        return True
+    tuned = find_topic(topic)
+    return tuned is not None and tuned.slug == "general_behavioral"
 
 
 def build_outline(setup: InterviewSetup) -> InterviewPlan:
