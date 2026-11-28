@@ -1,0 +1,299 @@
+import { useEffect, useState } from 'react'
+import { api, ApiError } from '../api'
+import { BAND_LABEL, dateTime, duration, levelLabel } from '../format'
+import type { Band, QuestionFeedback, Report } from '../types'
+
+function BandPill({ band }: { band: Band }) {
+  return <span className={`band band-${band}`}>{BAND_LABEL[band]}</span>
+}
+
+const COMPARED = {
+  below: 'below your chosen level',
+  at: 'at your chosen level',
+  above: 'above your chosen level',
+}
+
+function List({ items }: { items: string[] }) {
+  return (
+    <ul className="list">
+      {items.map((item, i) => (
+        <li key={i}>{item}</li>
+      ))}
+    </ul>
+  )
+}
+
+function QuestionCard({ q, n }: { q: QuestionFeedback; n: number }) {
+  const facts = [q.section, `difficulty ${q.difficulty}`]
+  if (q.follow_up_count) facts.push(`${q.follow_up_count} follow-up${q.follow_up_count > 1 ? 's' : ''}`)
+  if (q.answer_seconds !== null) facts.push(duration(q.answer_seconds))
+  if (!q.counts_toward_bands) facts.push('not counted in the bands')
+  return (
+    <details className="question-card">
+      <summary>
+        <span className="q-number">{n}</span>
+        <span className="q-text">{q.question}</span>
+        <span className="q-bands">
+          {q.bands.map((b) => (
+            <BandPill key={b.dimension} band={b.band} />
+          ))}
+        </span>
+      </summary>
+      <div className="q-body stack">
+        <p className="small muted">{facts.join(' · ')}</p>
+        {!q.scored ? (
+          <p className="notice small">This answer couldn't be scored.</p>
+        ) : (
+          <>
+            <p className="small">
+              {q.bands.map((b, i) => (
+                <span key={b.dimension}>
+                  {i > 0 && ' · '}
+                  {b.label}: <strong>{BAND_LABEL[b.band]}</strong>
+                </span>
+              ))}
+            </p>
+            {q.strengths.length > 0 && (
+              <div>
+                <h4>What was good</h4>
+                <List items={q.strengths} />
+              </div>
+            )}
+            {q.gaps.length > 0 && (
+              <div>
+                <h4>What was missing</h4>
+                <List items={q.gaps} />
+              </div>
+            )}
+            {q.prompted_note && <p className="notice">{q.prompted_note}</p>}
+            {q.missing.length > 0 && (
+              <div>
+                <h4>Key points not covered</h4>
+                <List items={q.missing} />
+              </div>
+            )}
+            {q.better_answer && (
+              <div>
+                <h4>A stronger answer</h4>
+                <blockquote className="better">{q.better_answer}</blockquote>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </details>
+  )
+}
+
+export function ReportPage({ id }: { id: string }) {
+  const [report, setReport] = useState<Report | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [retrying, setRetrying] = useState(false)
+
+  useEffect(() => {
+    api
+      .report(id)
+      .then(setReport)
+      .catch((e) => setError(e instanceof ApiError ? e.message : 'Could not load the report.'))
+  }, [id])
+
+  async function retryReview() {
+    setRetrying(true)
+    setError(null)
+    try {
+      const result = await api.retryReview(id)
+      setReport(result.report)
+      if (!result.review_available) setError('The overall review still could not be written. Try again later.')
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'The overall review could not be written.')
+    } finally {
+      setRetrying(false)
+    }
+  }
+
+  if (!report) {
+    return error ? (
+      <div className="card">
+        <p className="error-text">{error}</p>
+        <a className="button secondary" href={`#/interview/${id}`}>
+          Back to the interview
+        </a>
+      </div>
+    ) : (
+      <p className="progress">
+        <span className="spinner" /> Loading the report…
+      </p>
+    )
+  }
+
+  const notes = [...report.notes]
+  if (!report.topic_tuned) {
+    notes.push("This topic isn't one of the tuned topics yet, so its questions and scores are less tested.")
+  }
+
+  return (
+    <div className="stack report">
+      <div className="report-head">
+        <div>
+          <p className="small muted">Interview report · {dateTime(report.created_at)}</p>
+          <h1>
+            {report.topic} <span className="muted">({levelLabel(report.level)})</span>
+          </h1>
+        </div>
+        <div className="row">
+          <a className="button secondary" href={api.reportMarkdownUrl(id)} download>
+            Download (Markdown)
+          </a>
+          <a className="button primary" href="#/">
+            New interview
+          </a>
+        </div>
+      </div>
+
+      {notes.map((note, i) => (
+        <p key={i} className="banner warn">
+          {note}
+        </p>
+      ))}
+      {error && <p className="banner error">{error}</p>}
+      {!report.review_available && report.answered > 0 && (
+        <div className="card row spread">
+          <span className="small">The overall review (summary, level per area, patterns) is missing.</span>
+          <button type="button" className="button secondary" onClick={retryReview} disabled={retrying}>
+            {retrying ? 'Writing…' : 'Try again'}
+          </button>
+        </div>
+      )}
+
+      {(report.summary || report.top_three.length > 0) && (
+        <section className="card stack summary-card">
+          {report.summary && (
+            <>
+              <h2>Summary</h2>
+              <p className="lead">{report.summary}</p>
+            </>
+          )}
+          {report.top_three.length > 0 && (
+            <>
+              <h3>Top {report.top_three.length} things to work on</h3>
+              <ol className="list numbered">
+                {report.top_three.map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ol>
+            </>
+          )}
+        </section>
+      )}
+
+      {report.dimensions.length > 0 && (
+        <section className="stack">
+          <h2>How you did</h2>
+          <p className="small muted">
+            Bands, not percentages. Each one is backed by quotes from your answers and judged for
+            the {levelLabel(report.level).toLowerCase()} level.
+          </p>
+          <div className="dimension-grid">
+            {report.dimensions.map((d) => (
+              <article key={d.dimension} className="card dimension">
+                <header className="row spread">
+                  <h3>{d.label}</h3>
+                  <BandPill band={d.band} />
+                </header>
+                <p className="small muted">
+                  Based on {d.question_count} answer{d.question_count > 1 ? 's' : ''}
+                  {d.limited_evidence ? ' (limited evidence)' : ''}
+                </p>
+                {d.evidence.map((e, i) => (
+                  <div key={i} className="evidence">
+                    <p className="small">
+                      <BandPill band={e.band} /> <span className="muted">on</span> {e.question}
+                    </p>
+                    {e.quotes.map((quote, j) => (
+                      <blockquote key={j}>“{quote}”</blockquote>
+                    ))}
+                    <p className="small">{e.reason}</p>
+                  </div>
+                ))}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {report.areas.length > 0 && (
+        <section className="card stack">
+          <h2>Level by area</h2>
+          <table className="areas">
+            <tbody>
+              {report.areas.map((a, i) => (
+                <tr key={i}>
+                  <th scope="row">{a.area}</th>
+                  <td>
+                    <span className={`compare compare-${a.compared}`}>{levelLabel(a.level)}</span>
+                    <span className="small muted"> {COMPARED[a.compared]}</span>
+                  </td>
+                  <td className="small">{a.reason}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
+
+      {report.contradictions.length > 0 && (
+        <section className="card stack">
+          <h2>Consistency</h2>
+          <p className="small muted">Not scored: just things to make consistent before a real interview.</p>
+          {report.contradictions.map((c, i) => (
+            <div key={i} className="evidence">
+              <p>
+                You said <q>{c.first_quote}</q>, but {c.second_thread_id ? 'another answer' : 'your resume'} says{' '}
+                <q>{c.second_quote}</q>.
+              </p>
+              <p className="small">{c.note}</p>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {(report.recurring_gaps.length > 0 || report.communication_habits.length > 0) && (
+        <section className="card stack">
+          <h2>Patterns across your answers</h2>
+          <List
+            items={[
+              ...report.recurring_gaps.map((g) => `${g.gap} (${g.thread_ids.length} answers)`),
+              ...report.communication_habits,
+            ]}
+          />
+        </section>
+      )}
+
+      {report.questions.length > 0 && (
+        <section className="stack">
+          <h2>Question by question</h2>
+          {report.questions.map((q, i) => (
+            <QuestionCard key={q.thread_id} q={q} n={i + 1} />
+          ))}
+        </section>
+      )}
+
+      {(report.confidence_tips.length > 0 || report.your_questions) && (
+        <section className="card stack">
+          {report.confidence_tips.length > 0 && (
+            <>
+              <h2>Confidence tips</h2>
+              <List items={report.confidence_tips} />
+            </>
+          )}
+          {report.your_questions && (
+            <>
+              <h2>Your questions</h2>
+              <p>{report.your_questions}</p>
+            </>
+          )}
+        </section>
+      )}
+    </div>
+  )
+}

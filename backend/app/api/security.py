@@ -2,6 +2,8 @@
 
 - Only local host names are accepted, so a web page can't reach the server by pointing
   its own domain at 127.0.0.1 (DNS rebinding) and read interviews.
+- The browser is told to load and contact nothing but this server (Content-Security-Policy),
+  so the screens can't send anything elsewhere even by mistake.
 - Requests that change something must carry a custom header. Browsers don't let other
   sites send custom headers without permission (which this server never gives), so a
   web page can't start interviews or upload files here.
@@ -35,3 +37,25 @@ class RequireClientHeader(BaseHTTPMiddleware):
                 status_code=403,
             )
         return await call_next(request)
+
+
+# Only this server: no outside scripts, styles, fonts, images or requests.
+CONTENT_SECURITY_POLICY = (
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+    "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; "
+    "form-action 'self'; frame-ancestors 'none'"
+)
+SECURITY_HEADERS = {
+    "Content-Security-Policy": CONTENT_SECURITY_POLICY,
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "X-Frame-Options": "DENY",
+}
+
+
+class SecurityHeaders(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
+        response = await call_next(request)
+        for name, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(name, value)
+        return response

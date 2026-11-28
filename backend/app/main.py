@@ -1,4 +1,4 @@
-"""FastAPI application: the JSON API under /api and, once built, the screens at /."""
+"""FastAPI application: the JSON API under /api and the built screens at /."""
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -9,7 +9,8 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from app import __version__
 from app.api import documents, health, interviews, topics
 from app.api.errors import add_error_handlers
-from app.api.security import RequireClientHeader, allowed_hosts
+from app.api.frontend import mount_frontend
+from app.api.security import RequireClientHeader, SecurityHeaders, allowed_hosts
 from app.core.config import get_settings
 
 
@@ -31,12 +32,14 @@ def create_app() -> FastAPI:
         lifespan=_lifespan,
     )
     app.add_middleware(RequireClientHeader)
+    app.add_middleware(SecurityHeaders)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts(get_settings().host))
     add_error_handlers(app)
     app.include_router(health.router, prefix="/api")
     app.include_router(documents.router, prefix="/api")
     app.include_router(interviews.router, prefix="/api")
     app.include_router(topics.router, prefix="/api")
+    mount_frontend(app)
     return app
 
 
