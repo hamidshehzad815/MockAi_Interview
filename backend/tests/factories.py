@@ -2,7 +2,16 @@
 
 from typing import Any
 
-from app.models import Answer, FollowUp, Question, QuestionThread
+from app.models import (
+    Answer,
+    FollowUp,
+    InterviewPlan,
+    InterviewSetup,
+    Question,
+    QuestionThread,
+    Session,
+    ThreadScore,
+)
 
 PRIVATE_TEXT = "Jane worked at Acme and left because of her manager"
 
@@ -91,3 +100,15 @@ def plan_data(**overrides: Any) -> dict[str, Any]:
     }
     data.update(overrides)
     return data
+
+
+def make_session(topic: str = "python developer", level: str = "beginner") -> Session:
+    """A started session with one answered thread (one follow-up) and its score."""
+    session = Session(
+        setup=InterviewSetup(level=level, topic=topic, resume_markdown=PRIVATE_TEXT),
+        plan=InterviewPlan(**plan_data()),
+        state="question",
+    )
+    session.add_thread(make_thread(follow_ups=1))
+    session.add_score(ThreadScore(**score_data()))
+    return session
