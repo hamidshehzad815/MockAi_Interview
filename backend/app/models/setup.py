@@ -8,6 +8,15 @@ from app.models.common import AppModel, Level
 from app.models.profile import CandidateProfile, JobRequirements
 
 Topic = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+# Documents are limited to 50,000 characters before redaction; leave room for the markers.
+MAX_DOCUMENT_CHARS = 60_000
+
+
+class InterviewOptions(AppModel):
+    """Realism settings for text answers; both off by default. Only the screen uses them."""
+
+    soft_timer: bool = False  # show how long the current answer is taking (never cuts off)
+    disable_paste: bool = False  # answers must be typed
 
 
 class InterviewSetup(AppModel):
@@ -16,12 +25,16 @@ class InterviewSetup(AppModel):
 
     # Already converted to Markdown and redacted (no name, email, phone...).
     # Never the original file. Hidden from repr() so it can't end up in logs.
-    resume_markdown: str | None = Field(default=None, repr=False)
-    job_posting_markdown: str | None = Field(default=None, repr=False)
+    resume_markdown: str | None = Field(default=None, max_length=MAX_DOCUMENT_CHARS, repr=False)
+    job_posting_markdown: str | None = Field(
+        default=None, max_length=MAX_DOCUMENT_CHARS, repr=False
+    )
 
     # Extracted from the redacted documents (None if not given or extraction failed).
     profile: CandidateProfile | None = Field(default=None, repr=False)
     job: JobRequirements | None = Field(default=None, repr=False)
+
+    options: InterviewOptions = Field(default_factory=InterviewOptions)
 
     @field_validator("resume_markdown", "job_posting_markdown", mode="before")
     @classmethod

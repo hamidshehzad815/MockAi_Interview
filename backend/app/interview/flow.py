@@ -199,6 +199,13 @@ class InterviewEngine:
             if not self._has_questions(section.name) and section.name not in self._section_tasks:
                 self._section_tasks[section.name] = _background(self._write_section(section.name))
 
+    def close(self) -> None:
+        """Stop all background work (before the session is deleted or the app stops)."""
+        for task in [*self._section_tasks.values(), *self._score_tasks.values()]:
+            task.cancel()
+        self._section_tasks.clear()
+        self._score_tasks.clear()
+
     # --- the conversation ----------------------------------------------------------
 
     async def answer(self, text: str) -> InterviewerTurn:

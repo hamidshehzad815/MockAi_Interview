@@ -40,7 +40,7 @@ from app.models.session import (
     Speaker,
     TranscriptEntry,
 )
-from app.models.setup import InterviewSetup
+from app.models.setup import InterviewOptions, InterviewSetup
 from app.models.thread import MAX_FOLLOW_UPS, FollowUp, FollowUpReason, QuestionThread
 
 __all__ = [
@@ -59,6 +59,7 @@ __all__ = [
     "FollowUpReason",
     "InputMethod",
     "InterviewPlan",
+    "InterviewOptions",
     "InterviewSetup",
     "KeyPoint",
     "KeyPointResult",

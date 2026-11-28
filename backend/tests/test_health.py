@@ -13,7 +13,7 @@ FAKE_KEY = "test-key-123-not-real"
 def client_with(settings: Settings) -> Iterator[TestClient]:
     app = create_app()
     app.dependency_overrides[get_settings] = lambda: settings
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://localhost") as client:
         yield client
 
 
