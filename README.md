@@ -7,14 +7,14 @@ An open-source, **local-first** AI mock interviewer that helps anyone practice i
 ## What it does (version 1)
 
 1. Pick a **level** (beginner / intermediate / advanced) and a **topic or role**.
-2. Optionally add your **resume** and a **job posting** (PDF, DOCX, or Markdown).
+2. Optionally add your **resume** and a **job posting** (PDF, Word .docx, Markdown or plain text; scanned PDFs are read with text recognition on your computer).
 3. The AI prepares an interview, then interviews you with realistic follow-up questions.
 4. You get a report that scores you across 8 dimensions (topic knowledge, problem solving, communication, and more) with **quoted evidence** and **suggested better answers**.
 
 ## Privacy
 
 There is no project server, and everything is stored on your machine.
-**Nothing leaves your machine except what you send to the AI provider whose key you entered.** Once local models (Ollama) are supported, using one means nothing leaves your machine at all. Personal details in your resume are removed before anything is sent to a remote AI provider.
+**Nothing leaves your machine except what you send to the AI provider whose key you entered.** Once local models (Ollama) are supported, using one means nothing leaves your machine at all. Your files are converted on your computer, the original files are never saved, and personal details (name, email, phone, address, profile links) are removed before anything is sent to a remote AI provider.
 
 ## Bring your own model
 

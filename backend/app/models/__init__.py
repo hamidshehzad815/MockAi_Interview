@@ -13,6 +13,13 @@ from app.models.common import (
     utc_now,
 )
 from app.models.plan import InterviewPlan, PlanSection
+from app.models.profile import (
+    CandidateProfile,
+    Education,
+    ExperienceEntry,
+    JobRequirements,
+    Project,
+)
 from app.models.question import KeyPoint, Question, Rubric
 from app.models.score import DimensionScore, KeyPointResult, KeyPointStatus, ThreadScore
 from app.models.session import SCHEMA_VERSION, Session, SessionState
@@ -47,6 +54,11 @@ __all__ = [
     "Session",
     "SessionState",
     "ThreadScore",
+    "CandidateProfile",
+    "Education",
+    "ExperienceEntry",
+    "JobRequirements",
+    "Project",
     "new_id",
     "utc_now",
 ]

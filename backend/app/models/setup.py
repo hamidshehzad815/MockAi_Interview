@@ -5,6 +5,7 @@ from typing import Annotated
 from pydantic import Field, StringConstraints, field_validator
 
 from app.models.common import AppModel, Level
+from app.models.profile import CandidateProfile, JobRequirements
 
 Topic = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
@@ -17,6 +18,10 @@ class InterviewSetup(AppModel):
     # Never the original file. Hidden from repr() so it can't end up in logs.
     resume_markdown: str | None = Field(default=None, repr=False)
     job_posting_markdown: str | None = Field(default=None, repr=False)
+
+    # Extracted from the redacted documents (None if not given or extraction failed).
+    profile: CandidateProfile | None = Field(default=None, repr=False)
+    job: JobRequirements | None = Field(default=None, repr=False)
 
     @field_validator("resume_markdown", "job_posting_markdown", mode="before")
     @classmethod
