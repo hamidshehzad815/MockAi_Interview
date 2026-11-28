@@ -1,0 +1,239 @@
+{
+  "topic": "Backend developer",
+  "status": "draft: expected scores need review by a person",
+  "questions": [
+    {
+      "level": "intermediate",
+      "question": {
+        "id": "be-q1",
+        "text": "When would you add a database index, and what does it cost?",
+        "section": "core skills",
+        "difficulty": 3,
+        "dimensions": [
+          "knowledge",
+          "communication"
+        ],
+        "rubric": {
+          "weak": "Wrong idea of what an index does, or no cost mentioned at all.",
+          "solid": "Explains that an index speeds up lookups by avoiding full scans and that it slows writes and uses space.",
+          "excellent": "Also explains choosing indexes from real query patterns (EXPLAIN) and column order in composite indexes, with an example."
+        },
+        "key_points": [
+          {
+            "id": "k1",
+            "text": "An index lets the database find rows without scanning the whole table",
+            "core": true
+          },
+          {
+            "id": "k2",
+            "text": "Indexes cost write speed and storage, so they aren't free",
+            "core": true
+          },
+          {
+            "id": "k3",
+            "text": "Choose indexes from real query patterns, checked with EXPLAIN",
+            "core": false
+          },
+          {
+            "id": "k4",
+            "text": "Column order matters in a composite index",
+            "core": false
+          }
+        ]
+      },
+      "answers": [
+        {
+          "id": "be-01",
+          "answer": "Indexes make the database faster, so I add an index on every column to be safe.",
+          "expected": {
+            "knowledge": 1,
+            "communication": 2
+          },
+          "reviewed": false,
+          "note": "Wrong: indexing every column is harmful; no cost."
+        },
+        {
+          "id": "be-02",
+          "answer": "An index is like the index of a book: the database can jump to the rows it needs instead of reading the whole table. So I add one on columns I search by, like email on the users table.",
+          "expected": {
+            "knowledge": 2,
+            "communication": 3
+          },
+          "reviewed": false,
+          "note": "First core point only; the cost is missing."
+        },
+        {
+          "id": "be-03",
+          "answer": "I add an index when a query filters or joins on a column and the table is big enough that a full scan is slow. The index lets the database jump to matching rows. The cost is that every insert and update also has to update the index, so writes get slower, and the index takes disk space.",
+          "expected": {
+            "knowledge": 3,
+            "communication": 4
+          },
+          "reviewed": false,
+          "note": "Both core points, clear; no query-plan or composite detail."
+        },
+        {
+          "id": "be-04",
+          "answer": "I start from the slow query, not the table: I run EXPLAIN and if it shows a sequential scan on a large table for a selective filter, an index helps because the database can walk the B-tree to the matching rows. For a query like WHERE user_id = ? ORDER BY created_at, a composite index on (user_id, created_at) serves both the filter and the sort, and the column order matters: user_id first. The cost is real: every write updates every index, they take space, and unused indexes just slow inserts, so I check index usage stats and drop ones nobody uses.",
+          "expected": {
+            "knowledge": 5,
+            "communication": 4
+          },
+          "reviewed": false,
+          "note": "All key points with an example."
+        }
+      ]
+    },
+    {
+      "level": "intermediate",
+      "question": {
+        "id": "be-q2",
+        "text": "An API endpoint became slow right after a release. How would you find the cause?",
+        "section": "core skills",
+        "difficulty": 3,
+        "dimensions": [
+          "problem_solving",
+          "communication"
+        ],
+        "rubric": {
+          "weak": "Guesses a fix (more servers, restart) without investigating.",
+          "solid": "Measures where the time goes and looks at what changed in the release.",
+          "excellent": "Also checks database queries for N+1 or missing indexes, fixes, verifies with metrics, and keeps rollback as an option."
+        },
+        "key_points": [
+          {
+            "id": "k1",
+            "text": "Confirm and measure the slowdown with metrics or tracing to see where the time goes",
+            "core": true
+          },
+          {
+            "id": "k2",
+            "text": "Look at what changed in the release (diff, new queries, config)",
+            "core": true
+          },
+          {
+            "id": "k3",
+            "text": "Check database queries: N+1, missing index, slow query log",
+            "core": false
+          },
+          {
+            "id": "k4",
+            "text": "Fix, then verify with the same metrics; roll back if users are hurt",
+            "core": false
+          }
+        ]
+      },
+      "answers": [
+        {
+          "id": "be-05",
+          "answer": "I would restart the server and give it more memory, that usually fixes slow endpoints.",
+          "expected": {
+            "problem_solving": 1,
+            "communication": 2
+          },
+          "reviewed": false,
+          "note": "No investigation at all."
+        },
+        {
+          "id": "be-06",
+          "answer": "First I'd look at our dashboards to confirm which endpoint got slower and by how much, and use tracing to see whether the time is in the database, an external call or our code. Then I'd go through the release diff for that endpoint. If the time is in the database I'd check the queries for an N+1 pattern or a query that lost its index.",
+          "expected": {
+            "problem_solving": 4,
+            "communication": 3
+          },
+          "reviewed": false,
+          "note": "Both core points plus queries; no verification or rollback."
+        },
+        {
+          "id": "be-07",
+          "answer": "I'd check the metrics and traces to see where the time is spent, and look at the slow query log in case a query got slow.",
+          "expected": {
+            "problem_solving": 3,
+            "communication": 3
+          },
+          "reviewed": false,
+          "note": "Release diff only after the follow-up: capped at 4, judged 3.",
+          "follow_ups": [
+            {
+              "text": "What would you look at in the release itself?",
+              "key_point_id": "k2",
+              "answer": "I'd diff the release for that endpoint and look for new queries or changed code paths. If it's clearly the release, I could roll back first and investigate after."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "intermediate",
+      "question": {
+        "id": "be-q3",
+        "text": "How do you make a payment endpoint safe to retry if the client times out?",
+        "section": "core skills",
+        "difficulty": 4,
+        "dimensions": [
+          "knowledge",
+          "problem_solving"
+        ],
+        "rubric": {
+          "weak": "Doesn't see the double-charge risk, or suggests plain retries.",
+          "solid": "Uses an idempotency key from the client and returns the stored result for repeats.",
+          "excellent": "Also handles two requests with the same key at the same time (unique constraint or lock) and key expiry per user."
+        },
+        "key_points": [
+          {
+            "id": "k1",
+            "text": "The client sends an idempotency key with each payment request",
+            "core": true
+          },
+          {
+            "id": "k2",
+            "text": "The server stores the key with the result and returns the same result for a repeat",
+            "core": true
+          },
+          {
+            "id": "k3",
+            "text": "Concurrent duplicates are handled with a unique constraint or a lock in one transaction",
+            "core": false
+          },
+          {
+            "id": "k4",
+            "text": "Keys are scoped per user and expire after some time",
+            "core": false
+          }
+        ]
+      },
+      "answers": [
+        {
+          "id": "be-08",
+          "answer": "I'd wrap the payment call in a try/catch and retry it three times if it fails.",
+          "expected": {
+            "knowledge": 1,
+            "problem_solving": 1
+          },
+          "reviewed": false,
+          "note": "Retrying blindly can double-charge."
+        },
+        {
+          "id": "be-09",
+          "answer": "The client generates an idempotency key, like a UUID, and sends it in a header. The server saves the key together with the payment result. If the same key comes again, it doesn't charge again; it just returns the saved result.",
+          "expected": {
+            "knowledge": 3,
+            "problem_solving": 3
+          },
+          "reviewed": false,
+          "note": "Both core points; no concurrency or expiry."
+        },
+        {
+          "id": "be-10",
+          "answer": "The client sends an Idempotency-Key header per payment attempt. On the server I insert the key, scoped to the user, into an idempotency table with a unique constraint inside the same transaction that creates the payment, so if two identical requests race, one insert fails and that request waits for or returns the first result. Finished requests store the response, so a retry gets exactly the same answer and no second charge. Keys expire after, say, 24 hours, and a reused key with a different body is rejected.",
+          "expected": {
+            "knowledge": 5,
+            "problem_solving": 5
+          },
+          "reviewed": false,
+          "note": "All key points, handles races."
+        }
+      ]
+    }
+  ]
+}

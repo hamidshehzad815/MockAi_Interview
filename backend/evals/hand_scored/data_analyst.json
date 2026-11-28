@@ -1,0 +1,229 @@
+{
+  "topic": "Data analyst",
+  "status": "draft: expected scores need review by a person",
+  "questions": [
+    {
+      "level": "beginner",
+      "question": {
+        "id": "da-q1",
+        "text": "What is the difference between an INNER JOIN and a LEFT JOIN?",
+        "section": "core skills",
+        "difficulty": 2,
+        "dimensions": [
+          "knowledge",
+          "communication"
+        ],
+        "rubric": {
+          "weak": "Wrong or no difference.",
+          "solid": "Inner join keeps only matching rows; left join keeps all left rows with NULLs where there's no match.",
+          "excellent": "Also gives a clear example, like customers who have no orders."
+        },
+        "key_points": [
+          {
+            "id": "k1",
+            "text": "INNER JOIN returns only rows that match in both tables",
+            "core": true
+          },
+          {
+            "id": "k2",
+            "text": "LEFT JOIN keeps every row from the left table, with NULLs where there is no match",
+            "core": true
+          },
+          {
+            "id": "k3",
+            "text": "A concrete example, e.g. customers without orders",
+            "core": false
+          }
+        ]
+      },
+      "answers": [
+        {
+          "id": "da-01",
+          "answer": "INNER JOIN is faster and LEFT JOIN is used when the table is on the left side.",
+          "expected": {
+            "knowledge": 1,
+            "communication": 2
+          },
+          "reviewed": false,
+          "note": "Wrong."
+        },
+        {
+          "id": "da-02",
+          "answer": "An inner join combines two tables. A left join also combines them but keeps more rows.",
+          "expected": {
+            "knowledge": 2,
+            "communication": 2
+          },
+          "reviewed": false,
+          "note": "Too vague."
+        },
+        {
+          "id": "da-03",
+          "answer": "An inner join only returns rows that have a match in both tables. A left join returns all rows from the left table, and if there's no match in the right table, those columns are NULL.",
+          "expected": {
+            "knowledge": 4,
+            "communication": 4
+          },
+          "reviewed": false,
+          "note": "Both core points, clear."
+        },
+        {
+          "id": "da-04",
+          "answer": "An INNER JOIN keeps only rows that match in both tables. A LEFT JOIN keeps every row from the left table and fills the right side with NULL when nothing matches. For example, customers LEFT JOIN orders shows every customer, and the ones who never ordered have NULL order columns, which is also how I'd find customers with no orders: add WHERE orders.id IS NULL.",
+          "expected": {
+            "knowledge": 5,
+            "communication": 5
+          },
+          "reviewed": false,
+          "note": "Complete with a useful example."
+        }
+      ]
+    },
+    {
+      "level": "beginner",
+      "question": {
+        "id": "da-q2",
+        "text": "When would you report the median instead of the average?",
+        "section": "core skills",
+        "difficulty": 2,
+        "dimensions": [
+          "knowledge",
+          "communication"
+        ],
+        "rubric": {
+          "weak": "Confuses median and average.",
+          "solid": "Median is the middle value and isn't pulled by outliers, so it's better for skewed data.",
+          "excellent": "Also gives a concrete example and suggests showing the distribution."
+        },
+        "key_points": [
+          {
+            "id": "k1",
+            "text": "The median is the middle value of the sorted data",
+            "core": true
+          },
+          {
+            "id": "k2",
+            "text": "It isn't pulled by outliers, so it fits skewed data",
+            "core": true
+          },
+          {
+            "id": "k3",
+            "text": "A concrete example, like incomes or order values",
+            "core": false
+          }
+        ]
+      },
+      "answers": [
+        {
+          "id": "da-05",
+          "answer": "The median is the same as the average but rounded.",
+          "expected": {
+            "knowledge": 1,
+            "communication": 2
+          },
+          "reviewed": false,
+          "note": "Wrong."
+        },
+        {
+          "id": "da-06",
+          "answer": "The median is the middle value when you sort the data. I'd use it when there are outliers, for example order values where a few huge orders would pull the average up, so the median shows a typical order better.",
+          "expected": {
+            "knowledge": 4,
+            "communication": 4
+          },
+          "reviewed": false,
+          "note": "All points, brief."
+        },
+        {
+          "id": "da-07",
+          "answer": "The median is the middle number when you sort the values.",
+          "expected": {
+            "knowledge": 3,
+            "communication": 3
+          },
+          "reviewed": false,
+          "note": "The outlier point only after the follow-up: capped.",
+          "follow_ups": [
+            {
+              "text": "What if a few customers spend 100 times more than everyone else?",
+              "key_point_id": "k2",
+              "answer": "Then the average jumps up a lot but the median stays about the same, so the median shows a typical customer better."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "beginner",
+      "question": {
+        "id": "da-q3",
+        "text": "Weekly sign-ups dropped 20% last week. How would you find out why?",
+        "section": "core skills",
+        "difficulty": 3,
+        "dimensions": [
+          "problem_solving",
+          "communication"
+        ],
+        "rubric": {
+          "weak": "Jumps to a fix without looking at the data.",
+          "solid": "Checks that the data is right, then breaks the drop down by segment.",
+          "excellent": "Also checks what changed (releases, campaigns, season) and ends with a clear finding and recommendation."
+        },
+        "key_points": [
+          {
+            "id": "k1",
+            "text": "First check the data is right: tracking, definitions, pipeline problems",
+            "core": true
+          },
+          {
+            "id": "k2",
+            "text": "Break the drop down by segment: channel, platform, country, funnel step",
+            "core": true
+          },
+          {
+            "id": "k3",
+            "text": "Check what changed: releases, campaigns, seasonality, compared with past weeks",
+            "core": false
+          },
+          {
+            "id": "k4",
+            "text": "Explain the finding with a recommendation",
+            "core": false
+          }
+        ]
+      },
+      "answers": [
+        {
+          "id": "da-08",
+          "answer": "I'd tell marketing to spend more on ads to get the sign-ups back.",
+          "expected": {
+            "problem_solving": 1,
+            "communication": 2
+          },
+          "reviewed": false,
+          "note": "No analysis."
+        },
+        {
+          "id": "da-09",
+          "answer": "I'd split sign-ups by channel, device and country to see where the drop is, and check if there was a release or a campaign that ended last week.",
+          "expected": {
+            "problem_solving": 3,
+            "communication": 3
+          },
+          "reviewed": false,
+          "note": "Never checks the data itself: capped."
+        },
+        {
+          "id": "da-10",
+          "answer": "First I'd make sure the drop is real: check that tracking still fires on every platform, that the definition of a sign-up didn't change, and that the pipeline loaded all days. Then I'd break it down by channel, platform, country and funnel step to find where it's concentrated. I'd compare with the same week last year for seasonality and list what changed: releases, campaigns, pricing. If, say, only Android sign-ups fell after Tuesday's release, I'd share that with the app team with the numbers and suggest checking the new sign-up screen.",
+          "expected": {
+            "problem_solving": 5,
+            "communication": 4
+          },
+          "reviewed": false,
+          "note": "Complete."
+        }
+      ]
+    }
+  ]
+}

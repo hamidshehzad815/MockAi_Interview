@@ -1,0 +1,234 @@
+{
+  "topic": "General behavioral",
+  "status": "draft: expected scores need review by a person",
+  "questions": [
+    {
+      "level": "beginner",
+      "question": {
+        "id": "gb-q1",
+        "text": "Tell me about a time you disagreed with a teammate. What did you do?",
+        "section": "behavioral",
+        "difficulty": 2,
+        "dimensions": [
+          "behavioral",
+          "collaboration",
+          "communication"
+        ],
+        "rubric": {
+          "weak": "No real story, or only general statements.",
+          "solid": "A specific situation, what they did themselves, and the result.",
+          "excellent": "Also shows listening, a clear result and what they learned."
+        },
+        "key_points": [
+          {
+            "id": "k1",
+            "text": "A specific situation",
+            "core": true
+          },
+          {
+            "id": "k2",
+            "text": "Their own actions: listening, explaining their view, finding a solution",
+            "core": true
+          },
+          {
+            "id": "k3",
+            "text": "The result",
+            "core": true
+          },
+          {
+            "id": "k4",
+            "text": "What they learned",
+            "core": false
+          }
+        ]
+      },
+      "answers": [
+        {
+          "id": "gb-01",
+          "answer": "I usually just talk to people calmly and we figure it out together.",
+          "expected": {
+            "behavioral": 1,
+            "collaboration": 2,
+            "communication": 2
+          },
+          "reviewed": false,
+          "note": "Generic, no story."
+        },
+        {
+          "id": "gb-02",
+          "answer": "In a university project we disagreed about which database to use. We talked about it in a meeting and decided on MySQL.",
+          "expected": {
+            "behavioral": 2,
+            "collaboration": 2,
+            "communication": 3
+          },
+          "reviewed": false,
+          "note": "A story, but 'we' only and no real action or result."
+        },
+        {
+          "id": "gb-03",
+          "answer": "In my final-year project, a teammate wanted to rewrite our backend in a new framework two weeks before the demo. I disagreed because we didn't have time. I asked him what problem he wanted to solve, and it was really slow page loads. I suggested we profile it first, and we found one slow query. I fixed the query, he improved the caching, and the demo went well.",
+          "expected": {
+            "behavioral": 4,
+            "collaboration": 4,
+            "communication": 4
+          },
+          "reviewed": false,
+          "note": "Clear story, own actions, result; no lesson."
+        },
+        {
+          "id": "gb-04",
+          "answer": "During an internship, a teammate and I disagreed on whether to add tests before a release or ship and test later. Instead of arguing in the group chat, I asked for a short call and listened to her reasons: she was worried about the deadline. I suggested a middle path: tests only for the payment flow, which was the riskiest part. She agreed, I wrote the tests that afternoon, and they caught a rounding bug before release. Since then I try to understand the worry behind a disagreement before defending my idea.",
+          "expected": {
+            "behavioral": 5,
+            "collaboration": 5,
+            "communication": 5
+          },
+          "reviewed": false,
+          "note": "Complete with a lesson."
+        }
+      ]
+    },
+    {
+      "level": "beginner",
+      "question": {
+        "id": "gb-q2",
+        "text": "Describe a mistake you made and how you handled it.",
+        "section": "behavioral",
+        "difficulty": 2,
+        "dimensions": [
+          "behavioral",
+          "communication"
+        ],
+        "rubric": {
+          "weak": "No real mistake, or a disguised strength.",
+          "solid": "A real mistake owned honestly, what they did to fix it, and what they changed afterwards.",
+          "excellent": "A clear story with a meaningful lesson that changed how they work."
+        },
+        "key_points": [
+          {
+            "id": "k1",
+            "text": "A real mistake, owned honestly",
+            "core": true
+          },
+          {
+            "id": "k2",
+            "text": "What they did to fix it",
+            "core": true
+          },
+          {
+            "id": "k3",
+            "text": "What they changed afterwards",
+            "core": true
+          }
+        ]
+      },
+      "answers": [
+        {
+          "id": "gb-05",
+          "answer": "My biggest mistake is that I work too hard and care too much.",
+          "expected": {
+            "behavioral": 1,
+            "communication": 2
+          },
+          "reviewed": false,
+          "note": "Not a real mistake."
+        },
+        {
+          "id": "gb-06",
+          "answer": "At my part-time job I sent a report to a customer with last month's numbers by mistake. I noticed an hour later, told my manager straight away and sent the right report with a short apology. Since then I check the date range before sending any report, and I made a small checklist for it.",
+          "expected": {
+            "behavioral": 4,
+            "communication": 4
+          },
+          "reviewed": false,
+          "note": "All three parts, short."
+        },
+        {
+          "id": "gb-07",
+          "answer": "In a group project I forgot to push my code before the deadline, so the demo version was missing my feature. I told the team, pushed it, and we showed it in the next session.",
+          "expected": {
+            "behavioral": 3,
+            "communication": 3
+          },
+          "reviewed": false,
+          "note": "The change afterwards only after the follow-up: capped.",
+          "follow_ups": [
+            {
+              "text": "What did you change afterwards?",
+              "key_point_id": "k3",
+              "answer": "Now I push small changes every day instead of everything at the end, and I set a reminder the day before any deadline."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "beginner",
+      "question": {
+        "id": "gb-q3",
+        "text": "Why are you interested in this kind of role?",
+        "section": "motivation",
+        "difficulty": 2,
+        "dimensions": [
+          "motivation",
+          "communication"
+        ],
+        "rubric": {
+          "weak": "Generic or only about money.",
+          "solid": "Specific reasons tied to the work, connected to their own experience.",
+          "excellent": "Also what they want to learn and why this role fits that."
+        },
+        "key_points": [
+          {
+            "id": "k1",
+            "text": "Specific reasons tied to the work of the role",
+            "core": true
+          },
+          {
+            "id": "k2",
+            "text": "A link to their own experience or goals",
+            "core": true
+          },
+          {
+            "id": "k3",
+            "text": "What they want to learn",
+            "core": false
+          }
+        ]
+      },
+      "answers": [
+        {
+          "id": "gb-08",
+          "answer": "I need a job and this one pays well.",
+          "expected": {
+            "motivation": 1,
+            "communication": 2
+          },
+          "reviewed": false,
+          "note": "Generic."
+        },
+        {
+          "id": "gb-09",
+          "answer": "I like solving problems and working with people, and I think this role has a lot of both.",
+          "expected": {
+            "motivation": 2,
+            "communication": 3
+          },
+          "reviewed": false,
+          "note": "Generic, no link to experience."
+        },
+        {
+          "id": "gb-10",
+          "answer": "In my internship I built a small dashboard that the support team used every day, and I loved seeing my work make their day easier. This role is about building tools for internal teams, which is exactly that. I also want to learn how to design systems that stay reliable as they grow, and working next to experienced engineers here would help me do that.",
+          "expected": {
+            "motivation": 5,
+            "communication": 4
+          },
+          "reviewed": false,
+          "note": "Specific, linked, with a learning goal."
+        }
+      ]
+    }
+  ]
+}

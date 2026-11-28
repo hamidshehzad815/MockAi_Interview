@@ -1,0 +1,243 @@
+{
+  "topic": "Product manager",
+  "status": "draft: expected scores need review by a person",
+  "questions": [
+    {
+      "level": "intermediate",
+      "question": {
+        "id": "pm-q1",
+        "text": "You have three urgent requests and capacity for only one. How do you choose?",
+        "section": "core skills",
+        "difficulty": 3,
+        "dimensions": [
+          "problem_solving",
+          "communication"
+        ],
+        "rubric": {
+          "weak": "Picks by who asks loudest or what's easiest.",
+          "solid": "Ties each request to goals and compares impact against effort with a clear method.",
+          "excellent": "Also involves stakeholders, explains the decision and what's deferred, and uses data where possible."
+        },
+        "key_points": [
+          {
+            "id": "k1",
+            "text": "Clarify each request's goal and impact, tied to product or company goals",
+            "core": true
+          },
+          {
+            "id": "k2",
+            "text": "Compare impact, effort and urgency with a clear method",
+            "core": true
+          },
+          {
+            "id": "k3",
+            "text": "Involve stakeholders and explain the decision and what is deferred",
+            "core": false
+          },
+          {
+            "id": "k4",
+            "text": "Use data, reversibility or quick wins to decide",
+            "core": false
+          }
+        ]
+      },
+      "answers": [
+        {
+          "id": "pm-01",
+          "answer": "I'd pick the one my manager asked for, because they're the boss.",
+          "expected": {
+            "problem_solving": 1,
+            "communication": 2
+          },
+          "reviewed": false,
+          "note": "No reasoning."
+        },
+        {
+          "id": "pm-02",
+          "answer": "I'd do the easiest one first so we can ship something quickly.",
+          "expected": {
+            "problem_solving": 2,
+            "communication": 2
+          },
+          "reviewed": false,
+          "note": "Effort only."
+        },
+        {
+          "id": "pm-03",
+          "answer": "I'd ask what each request is trying to achieve and how it connects to this quarter's goals. Then I'd compare them on impact, effort and how urgent they really are, maybe with a quick RICE score. I'd take the decision back to the people who asked, explain why, and say when the others could happen.",
+          "expected": {
+            "problem_solving": 4,
+            "communication": 4
+          },
+          "reviewed": false,
+          "note": "Core points plus communication."
+        },
+        {
+          "id": "pm-04",
+          "answer": "I'd first understand each request: who is affected, what goal it serves and what happens if we wait a month. Then I'd compare impact on our main goal against effort, with rough numbers. Last quarter, for example, a bug blocking 3% of checkouts beat a big customer's report and a redesign. I'd look for a cheap partial fix for the others, share the reasoning openly with all three requesters, and agree on when we'd revisit.",
+          "expected": {
+            "problem_solving": 5,
+            "communication": 5
+          },
+          "reviewed": false,
+          "note": "Complete with an example."
+        }
+      ]
+    },
+    {
+      "level": "intermediate",
+      "question": {
+        "id": "pm-q2",
+        "text": "How would you measure the success of a new onboarding flow?",
+        "section": "core skills",
+        "difficulty": 3,
+        "dimensions": [
+          "knowledge",
+          "communication"
+        ],
+        "rubric": {
+          "weak": "No real metric, only opinions.",
+          "solid": "Defines activation as the main metric and compares against a baseline or A/B test.",
+          "excellent": "Also adds guardrail metrics and qualitative feedback."
+        },
+        "key_points": [
+          {
+            "id": "k1",
+            "text": "Define the goal and a main metric such as activation (finishing and doing the first key action)",
+            "core": true
+          },
+          {
+            "id": "k2",
+            "text": "Compare against a baseline or run an A/B test",
+            "core": true
+          },
+          {
+            "id": "k3",
+            "text": "Guardrails: drop-off per step, support tickets, later retention",
+            "core": false
+          },
+          {
+            "id": "k4",
+            "text": "Add qualitative feedback from users",
+            "core": false
+          }
+        ]
+      },
+      "answers": [
+        {
+          "id": "pm-05",
+          "answer": "Success is if users like it, so I'd ask them if they like it.",
+          "expected": {
+            "knowledge": 1,
+            "communication": 2
+          },
+          "reviewed": false,
+          "note": "No metric."
+        },
+        {
+          "id": "pm-06",
+          "answer": "The goal of onboarding is to get people to their first success, so my main metric would be activation, for example creating a first project within a day. I'd A/B test the new flow against the old one and also watch drop-off at each step and 30-day retention so we don't make things worse.",
+          "expected": {
+            "knowledge": 4,
+            "communication": 4
+          },
+          "reviewed": false,
+          "note": "Core points plus guardrails."
+        },
+        {
+          "id": "pm-07",
+          "answer": "I'd look at how many people finish the onboarding, the completion rate.",
+          "expected": {
+            "knowledge": 3,
+            "communication": 3
+          },
+          "reviewed": false,
+          "note": "Baseline/A-B only after the follow-up: capped.",
+          "follow_ups": [
+            {
+              "text": "How would you know the new flow caused the change?",
+              "key_point_id": "k2",
+              "answer": "I'd run an A/B test with the old flow as the control and compare completion and activation after a couple of weeks."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "intermediate",
+      "question": {
+        "id": "pm-q3",
+        "text": "Tell me about a time you disagreed with engineering about scope.",
+        "section": "behavioral",
+        "difficulty": 3,
+        "dimensions": [
+          "behavioral",
+          "collaboration",
+          "communication"
+        ],
+        "rubric": {
+          "weak": "No real story, or blames the other side.",
+          "solid": "A specific situation, their own actions to understand and resolve it, and a result.",
+          "excellent": "Also a measured result and a clear lesson."
+        },
+        "key_points": [
+          {
+            "id": "k1",
+            "text": "A specific situation and what was at stake",
+            "core": true
+          },
+          {
+            "id": "k2",
+            "text": "Their own actions: understanding engineering's concerns, data, a trade-off proposal",
+            "core": true
+          },
+          {
+            "id": "k3",
+            "text": "The result",
+            "core": true
+          },
+          {
+            "id": "k4",
+            "text": "What they learned",
+            "core": false
+          }
+        ]
+      },
+      "answers": [
+        {
+          "id": "pm-08",
+          "answer": "I don't really disagree with people, I'm easy to work with.",
+          "expected": {
+            "behavioral": 1,
+            "collaboration": 1,
+            "communication": 2
+          },
+          "reviewed": false,
+          "note": "No story."
+        },
+        {
+          "id": "pm-09",
+          "answer": "On a reporting feature, I wanted export to CSV and PDF in the first release, and the tech lead said PDF would add three weeks. I asked what made PDF hard and learned it needed a new rendering service. I checked usage data from a beta and saw most users only wanted CSV, so I proposed CSV first and PDF later. We shipped on time.",
+          "expected": {
+            "behavioral": 3,
+            "collaboration": 3,
+            "communication": 4
+          },
+          "reviewed": false,
+          "note": "Clear STAR, little result detail, no lesson."
+        },
+        {
+          "id": "pm-10",
+          "answer": "I wanted to launch a new search with filters and saved searches together; our tech lead felt saved searches would delay us by a month because of the notification system. I set up a session to understand the risks and learned the notification work was the real cost. I went back to the beta data: only 8% of users had asked for saved searches. I proposed shipping filters first with a simple 'save link' button, and we agreed. We launched three weeks earlier, search usage rose 25%, and saved searches came a quarter later. I learned to bring data to scope debates early instead of arguing about opinions.",
+          "expected": {
+            "behavioral": 5,
+            "collaboration": 5,
+            "communication": 5
+          },
+          "reviewed": false,
+          "note": "Complete STAR with numbers and a lesson."
+        }
+      ]
+    }
+  ]
+}

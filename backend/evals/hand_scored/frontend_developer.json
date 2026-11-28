@@ -1,0 +1,239 @@
+{
+  "topic": "Frontend developer",
+  "status": "draft: expected scores need review by a person",
+  "questions": [
+    {
+      "level": "intermediate",
+      "question": {
+        "id": "fe-q1",
+        "text": "What is the difference between flexbox and grid, and when would you use each?",
+        "section": "core skills",
+        "difficulty": 2,
+        "dimensions": [
+          "knowledge",
+          "communication"
+        ],
+        "rubric": {
+          "weak": "Wrong or no real difference given.",
+          "solid": "Flexbox lays out in one direction, grid in rows and columns, with an example of each.",
+          "excellent": "Also explains combining them and content-driven vs layout-driven sizing."
+        },
+        "key_points": [
+          {
+            "id": "k1",
+            "text": "Flexbox is one-dimensional: a row or a column",
+            "core": true
+          },
+          {
+            "id": "k2",
+            "text": "Grid is two-dimensional: rows and columns together",
+            "core": true
+          },
+          {
+            "id": "k3",
+            "text": "Examples: toolbar or nav with flexbox, page layout or card grid with grid",
+            "core": false
+          },
+          {
+            "id": "k4",
+            "text": "They are often combined",
+            "core": false
+          }
+        ]
+      },
+      "answers": [
+        {
+          "id": "fe-01",
+          "answer": "Flexbox is newer and better, grid is the old way, so I always use flexbox.",
+          "expected": {
+            "knowledge": 1,
+            "communication": 2
+          },
+          "reviewed": false,
+          "note": "Wrong."
+        },
+        {
+          "id": "fe-02",
+          "answer": "Flexbox puts items in a row and makes centering easy. Grid is also for layout.",
+          "expected": {
+            "knowledge": 2,
+            "communication": 2
+          },
+          "reviewed": false,
+          "note": "Grid not really explained."
+        },
+        {
+          "id": "fe-03",
+          "answer": "Flexbox works in one direction at a time, a row or a column, so I use it for things like a navbar or aligning buttons. Grid controls rows and columns together, so it's better for the overall page layout or a gallery of cards.",
+          "expected": {
+            "knowledge": 4,
+            "communication": 4
+          },
+          "reviewed": false,
+          "note": "Both core points with examples."
+        },
+        {
+          "id": "fe-04",
+          "answer": "Flexbox is one-dimensional: items flow along one axis and their sizes come from the content, which is great for toolbars, nav bars or a row of tags that should wrap. Grid is two-dimensional: I define the tracks first and place items into rows and columns, so it suits page layouts and card grids where things must line up both ways. In practice I combine them: grid for the page skeleton, flexbox inside each card.",
+          "expected": {
+            "knowledge": 5,
+            "communication": 5
+          },
+          "reviewed": false,
+          "note": "Complete and clear."
+        }
+      ]
+    },
+    {
+      "level": "intermediate",
+      "question": {
+        "id": "fe-q2",
+        "text": "A list with thousands of rows is slow to scroll and to type into. What would you check and change?",
+        "section": "core skills",
+        "difficulty": 3,
+        "dimensions": [
+          "problem_solving",
+          "communication"
+        ],
+        "rubric": {
+          "weak": "Blames the device or browser without investigating.",
+          "solid": "Profiles first, then renders fewer rows (virtualization or pagination).",
+          "excellent": "Also removes needless re-renders and debounces expensive work like filtering."
+        },
+        "key_points": [
+          {
+            "id": "k1",
+            "text": "Measure first with the browser or React profiler",
+            "core": true
+          },
+          {
+            "id": "k2",
+            "text": "Render fewer DOM nodes: virtualization (windowing) or pagination",
+            "core": true
+          },
+          {
+            "id": "k3",
+            "text": "Avoid needless re-renders: memo, stable keys, state kept low",
+            "core": false
+          },
+          {
+            "id": "k4",
+            "text": "Debounce expensive work like filtering while typing",
+            "core": false
+          }
+        ]
+      },
+      "answers": [
+        {
+          "id": "fe-05",
+          "answer": "That's usually the user's computer. I'd tell them to use Chrome on a faster machine.",
+          "expected": {
+            "problem_solving": 1,
+            "communication": 2
+          },
+          "reviewed": false,
+          "note": "No investigation."
+        },
+        {
+          "id": "fe-06",
+          "answer": "I'd record a profile in the React DevTools and Chrome performance tab to see whether rendering or scripting is the problem. With thousands of rows it's usually too many DOM nodes, so I'd virtualize the list with something like react-window so only visible rows render. I'd also memoize the row component and debounce the filter input.",
+          "expected": {
+            "problem_solving": 4,
+            "communication": 4
+          },
+          "reviewed": false,
+          "note": "Profiles, virtualizes, memo, debounce."
+        },
+        {
+          "id": "fe-07",
+          "answer": "I'd wrap the row component in React.memo and use stable keys so the rows don't re-render on every keystroke.",
+          "expected": {
+            "problem_solving": 2,
+            "communication": 3
+          },
+          "reviewed": false,
+          "note": "Virtualization only after the follow-up; never measures. Capped.",
+          "follow_ups": [
+            {
+              "text": "The list renders all 5,000 rows at once. What could you do about that?",
+              "key_point_id": "k2",
+              "answer": "Then I'd only render the rows that are visible with virtualization, like react-window, maybe 30 rows at a time."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "intermediate",
+      "question": {
+        "id": "fe-q3",
+        "text": "How would you make a custom dropdown usable with a keyboard and a screen reader?",
+        "section": "core skills",
+        "difficulty": 3,
+        "dimensions": [
+          "knowledge",
+          "problem_solving"
+        ],
+        "rubric": {
+          "weak": "Only makes it focusable, or doesn't know what's needed.",
+          "solid": "Uses the right roles (or a native select) and full keyboard support.",
+          "excellent": "Also manages focus and ARIA state correctly and tests with a screen reader."
+        },
+        "key_points": [
+          {
+            "id": "k1",
+            "text": "Prefer a native select, or follow the ARIA listbox/combobox pattern with correct roles",
+            "core": true
+          },
+          {
+            "id": "k2",
+            "text": "Keyboard: open/close with Enter, Space and Escape; arrow keys move; focus is managed",
+            "core": true
+          },
+          {
+            "id": "k3",
+            "text": "aria-expanded, aria-activedescendant or roving focus, and a proper label",
+            "core": false
+          },
+          {
+            "id": "k4",
+            "text": "Test with keyboard only and a real screen reader",
+            "core": false
+          }
+        ]
+      },
+      "answers": [
+        {
+          "id": "fe-08",
+          "answer": "I'd add tabindex to the div so people can click it.",
+          "expected": {
+            "knowledge": 1,
+            "problem_solving": 1
+          },
+          "reviewed": false,
+          "note": "Barely addresses it."
+        },
+        {
+          "id": "fe-09",
+          "answer": "First I'd ask if a native select is enough, because it's accessible for free. If not, I'd use the combobox and listbox roles, open it with Enter or Space, close it with Escape, and move between options with the arrow keys.",
+          "expected": {
+            "knowledge": 3,
+            "problem_solving": 3
+          },
+          "reviewed": false,
+          "note": "Both core points, no state or testing."
+        },
+        {
+          "id": "fe-10",
+          "answer": "If the design allows, a native select is the best answer. Otherwise I follow the ARIA combobox pattern: a button with aria-haspopup and aria-expanded, a listbox with option roles, and aria-activedescendant to point at the highlighted option so focus stays on the button. Enter or Space opens, arrows move, Home and End jump, typing a letter jumps to a match, Escape closes and returns focus. It needs a visible label tied with aria-labelledby. Then I test with the keyboard only and with VoiceOver and NVDA.",
+          "expected": {
+            "knowledge": 5,
+            "problem_solving": 5
+          },
+          "reviewed": false,
+          "note": "Complete."
+        }
+      ]
+    }
+  ]
+}
