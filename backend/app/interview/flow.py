@@ -7,6 +7,8 @@
 - Finished threads are scored quietly in the background. Scores nudge the difficulty
   of the next questions up or down within the level.
 - The session is saved after every step, so an interview can continue after a restart.
+- At the end, `finish()` waits for the scores, writes the final review across all
+  answers, and the report is built from both (`report()`).
 
 Interviewer lines that don't need the LLM (greeting, transitions, closing) are fixed
 texts. The LLM writes only follow-ups and replies to the candidate's own questions.
@@ -36,6 +38,7 @@ from app.models import (
     InterviewSetup,
     Question,
     QuestionThread,
+    Report,
     Session,
     SessionState,
     Speaker,
@@ -43,7 +46,8 @@ from app.models import (
 )
 from app.models.session import MAX_DIFFICULTY_SHIFT
 from app.prompts import load_prompt
-from app.scoring import ScoringError, score_thread
+from app.reports import build_report
+from app.scoring import ReviewError, ScoringError, review_interview, score_thread
 from app.scoring.scorer import transcript as thread_transcript
 from app.storage import SessionStore
 
@@ -68,6 +72,7 @@ FOLLOW_UP_TEMPERATURE = 0.3
 REPLY_TEMPERATURE = 0.5
 RAISE_AT = 4.5  # thread average at or above: next questions a bit harder
 LOWER_AT = 2.0  # at or below: a bit easier
+REVIEW_ATTEMPTS = 2  # the provider already retries busy errors; this covers bad output
 
 THANKS = ["Thank you.", "Thanks.", "Okay, thank you.", "Got it, thanks."]
 SECTION_INTROS = {
@@ -127,6 +132,7 @@ class InterviewEngine:
         self._section_tasks: dict[str, asyncio.Task[list[Question]]] = {}
         self._score_tasks: dict[str, asyncio.Task[None]] = {}
         self.scoring_failures: set[str] = set()  # thread ids that couldn't be scored
+        self.review_failed = False  # the final review couldn't be written
 
     # --- starting and continuing -------------------------------------------------
 
@@ -211,7 +217,8 @@ class InterviewEngine:
         return self._close(prefix="")
 
     async def finish(self) -> None:
-        """After the closing: wait for all scores (retrying failed ones), then `report`."""
+        """After the closing: wait for all scores (retrying failed ones), write the final
+        review, then `report`. A failed review doesn't block the report."""
         if self.session.state is S.CLOSING:
             self._move(S.SCORING_FINAL)
             self._save()
@@ -225,8 +232,38 @@ class InterviewEngine:
         for thread in self.session.threads:
             if thread.answer is not None and self.session.score_for(thread.id) is None:
                 await self._score(thread.id)  # never scored, or failed in the background
+        await self._review()
         self._move(S.REPORT)
         self._save()
+
+    async def retry_review(self) -> bool:
+        """Try the final review again (after it failed). True if the session now has one."""
+        if self.session.state is not S.REPORT:
+            raise InvalidMove("The interview isn't finished yet")
+        if self.session.review is None:
+            await self._review()
+            self._save()
+        return self.session.review is not None
+
+    def report(self) -> Report:
+        """The report, built from the scores and the final review."""
+        if self.session.state is not S.REPORT:
+            raise InvalidMove("The report is ready only after the interview is finished")
+        return build_report(self.session)
+
+    async def _review(self) -> None:
+        self.review_failed = False
+        if self.session.review is not None:
+            return
+        if not any(t.answer is not None for t in self.session.threads):
+            return  # nothing to review
+        for _attempt in range(REVIEW_ATTEMPTS):
+            try:
+                self.session.review = await review_interview(self.session, self.llm)
+                return
+            except ReviewError as exc:
+                logger.warning("final review failed: %s", type(exc.__cause__ or exc).__name__)
+        self.review_failed = True
 
     # --- answering questions -------------------------------------------------------
 

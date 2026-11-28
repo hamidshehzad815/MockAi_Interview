@@ -21,6 +21,16 @@ from app.models.profile import (
     Project,
 )
 from app.models.question import KeyPoint, Question, Rubric
+from app.models.report import (
+    AreaResult,
+    Comparison,
+    DimensionBand,
+    DimensionResult,
+    Evidence,
+    QuestionFeedback,
+    Report,
+)
+from app.models.review import AreaEstimate, Contradiction, FinalReview, RecurringGap
 from app.models.score import DimensionScore, KeyPointResult, KeyPointStatus, ThreadScore
 from app.models.session import (
     SCHEMA_VERSION,
@@ -69,6 +79,17 @@ __all__ = [
     "CandidateQuestion",
     "Speaker",
     "TranscriptEntry",
+    "AreaEstimate",
+    "AreaResult",
+    "Comparison",
+    "Contradiction",
+    "DimensionBand",
+    "DimensionResult",
+    "Evidence",
+    "FinalReview",
+    "QuestionFeedback",
+    "RecurringGap",
+    "Report",
     "new_id",
     "utc_now",
 ]

@@ -7,6 +7,7 @@ from pydantic import Field, field_validator, model_validator
 
 from app.models.common import AppModel, NonEmptyStr, UtcDatetime, new_id, utc_now
 from app.models.plan import InterviewPlan
+from app.models.review import FinalReview
 from app.models.score import ThreadScore
 from app.models.setup import InterviewSetup
 from app.models.thread import QuestionThread
@@ -67,6 +68,7 @@ class Session(AppModel):
     current_thread_id: NonEmptyStr | None = None  # the thread being asked right now
     # Moves question difficulty up or down from each section's target (difficulty adjustment).
     difficulty_shift: int = Field(default=0, ge=-MAX_DIFFICULTY_SHIFT, le=MAX_DIFFICULTY_SHIFT)
+    review: FinalReview | None = None  # written once after every answer is scored
 
     @field_validator("schema_version")
     @classmethod
@@ -106,6 +108,9 @@ class Session(AppModel):
                 raise ValueError("a thread can have only one score")
             score.check_matches(thread)
             scored.add(score.thread_id)
+
+        if self.review is not None and not self.review.thread_ids() <= set(threads):
+            raise ValueError("the review refers to a thread that isn't in the session")
         return self
 
     def add_thread(self, thread: QuestionThread) -> None:

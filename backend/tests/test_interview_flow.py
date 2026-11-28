@@ -26,12 +26,15 @@ from app.models import (
     SessionState,
     Speaker,
 )
+from app.reports import render_markdown
+from app.scoring.review import ReviewDraft
 from app.storage import SessionStore
 
 pytestmark = pytest.mark.anyio
 
 S = SessionState
 MOVE_ON = FollowUpDraft(action="move_on")
+REVIEW = ReviewDraft(summary="A solid interview overall.", top_three=["Give examples."])
 
 
 def follow_up(question: str = "Can you say more about collisions?", **kw: Any) -> FollowUpDraft:
@@ -45,6 +48,7 @@ def llm(**overrides: Any) -> ScriptedLLM:
         "QuestionsDraft": questions_for_any_section,
         "FollowUpDraft": MOVE_ON,
         "ScoreDraft": score_for_any_thread(),
+        "ReviewDraft": REVIEW,
         "text": "The team works on payments APIs.",
     }
     handlers.update(overrides)
@@ -119,11 +123,22 @@ async def test_full_interview_from_greeting_to_report(store: SessionStore) -> No
     assert turn.text == f"Thank you. {CLOSING}"
     assert session.candidate_questions[0].reply == "The team works on payments APIs."
 
+    with pytest.raises(InvalidMove):
+        engine.report()  # not before the interview is finished
     await engine.finish()
     assert session.state is S.REPORT
     assert len(session.scores) == 7
     for thread in session.threads:
         session.score_for(thread.id).check_matches(thread)
+
+    # the final review sees the whole interview, and the report is built from it
+    [review_call] = model.calls_for("ReviewDraft")
+    assert "## Q7" in review_call.prompt and "- What does the team work on?" in review_call.prompt
+    assert session.review.summary == "A solid interview overall."
+    report = engine.report()
+    assert report.summary == "A solid interview overall."
+    assert report.answered == report.planned == 7
+    assert len(report.questions) == 7 and report.dimensions
 
     # everything was saved
     saved = store.load(session.id)
@@ -275,6 +290,10 @@ async def test_ending_early_scores_only_answered_questions(store: SessionStore) 
     assert session.state is S.REPORT
     assert len(session.threads) == 3  # the third was asked but not answered
     assert len(session.scores) == 2
+    assert "## Q3" not in engine.llm.calls_for("ReviewDraft")[0].prompt
+    assert engine.report().notes == [
+        "2 of the 7 planned questions were answered, so this report is based on less evidence."
+    ]
 
 
 async def test_invalid_moves_are_refused(store: SessionStore) -> None:
@@ -362,6 +381,73 @@ async def test_logs_never_contain_answers(
     engine = await start(store, llm(FollowUpDraft=LLMUnavailable("down")))
     await engine.answer(secret)
     await engine.answer(secret)
+    engine.llm.on("ReviewDraft", LLMUnavailable("down"))
+    await engine.end_interview()
+    await engine.finish()
+    assert render_markdown(engine.report())  # the report has the answers; logs must not
     assert caplog.records
     assert secret not in caplog.text
     assert secret not in repr(engine.session)
+
+
+# --- final review and report ---------------------------------------------------------
+
+
+async def test_failed_review_doesnt_block_the_report(store: SessionStore) -> None:
+    model = llm(ReviewDraft=LLMUnavailable("down"))
+    engine = await start(store, model)
+    await engine.answer("warm-up")
+    await engine.answer("core 1")
+    await engine.end_interview()
+    await engine.finish()
+
+    assert engine.session.state is S.REPORT
+    assert engine.session.review is None and engine.review_failed
+    assert len(model.calls_for("ReviewDraft")) == 2  # tried twice
+    report = engine.report()
+    assert not report.review_available and report.questions
+
+    model.on("ReviewDraft", REVIEW)  # the provider is back
+    assert await engine.retry_review()
+    assert not engine.review_failed
+    assert store.load(engine.session.id).review.summary == "A solid interview overall."
+    assert await engine.retry_review()  # already there: no new call
+    assert len(model.calls_for("ReviewDraft")) == 3
+
+
+async def test_review_without_summary_is_tried_again(store: SessionStore) -> None:
+    model = llm(ReviewDraft=[ReviewDraft(summary=" "), REVIEW])
+    engine = await start(store, model)
+    await engine.answer("warm-up")
+    await engine.end_interview()
+    await engine.finish()
+    assert engine.session.review.summary == "A solid interview overall."
+
+
+async def test_nothing_answered_means_no_review(store: SessionStore) -> None:
+    model = llm()
+    engine = await start(store, model)
+    await engine.end_interview()
+    await engine.finish()
+    assert model.calls_for("ReviewDraft") == [] and not engine.review_failed
+    assert engine.report().notes == [
+        "No questions were answered, so there is nothing to report yet."
+    ]
+
+
+async def test_retry_review_only_after_the_interview(store: SessionStore) -> None:
+    engine = await start(store, llm())
+    with pytest.raises(InvalidMove):
+        await engine.retry_review()
+
+
+async def test_finish_continues_after_a_restart_during_scoring(store: SessionStore) -> None:
+    engine = await start(store, llm())
+    await engine.answer("warm-up")
+    await engine.end_interview()
+    engine.session.state = S.SCORING_FINAL  # stopped while scoring
+    engine.store.save(engine.session)
+
+    again = await InterviewEngine.resume(engine.session.id, llm(), store, background=False)
+    await again.finish()
+    assert again.session.state is S.REPORT and again.session.review is not None
