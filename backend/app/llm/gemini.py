@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 R = TypeVar("R")
 
-DEFAULT_TIMEOUT_S = 90.0
+DEFAULT_TIMEOUT_S = 45.0
 TRANSIENT_RETRIES = 2  # rate limit / server error / network: up to 2 retries
 INVALID_OUTPUT_RETRIES = 1  # broken or empty output: 1 retry
 
@@ -54,6 +54,7 @@ class GeminiProvider:
         model: str,
         timeout_s: float = DEFAULT_TIMEOUT_S,
         retry_delay_s: float = 1.0,
+        transient_retries: int = TRANSIENT_RETRIES,
         client: Any = None,
     ) -> None:
         if not api_key.strip():
@@ -63,6 +64,7 @@ class GeminiProvider:
         self.model = model
         self._timeout_s = timeout_s
         self._retry_delay_s = retry_delay_s
+        self._transient_retries = transient_retries
         # `client` lets tests pass a stand-in; normally we build the real SDK client.
         self._client = client if client is not None else genai.Client(api_key=api_key)
 
@@ -93,7 +95,7 @@ class GeminiProvider:
         config: types.GenerateContentConfig,
         parse: Callable[[str], R],
     ) -> R:
-        transient_left = TRANSIENT_RETRIES
+        transient_left = self._transient_retries
         invalid_left = INVALID_OUTPUT_RETRIES
         attempt = 0
         while True:
@@ -110,7 +112,7 @@ class GeminiProvider:
             except (LLMRateLimited, LLMUnavailable) as exc:
                 self._log(kind, attempt, started, exc)
                 if transient_left > 0:
-                    used = TRANSIENT_RETRIES - transient_left
+                    used = self._transient_retries - transient_left
                     transient_left -= 1
                     await asyncio.sleep(self._retry_delay_s * (2**used))
                     continue

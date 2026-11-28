@@ -28,6 +28,30 @@ class SessionState(StrEnum):
     REPORT = "report"
 
 
+class Speaker(StrEnum):
+    INTERVIEWER = "interviewer"
+    CANDIDATE = "candidate"
+
+
+class TranscriptEntry(AppModel):
+    """One chat message, in the order shown to the user."""
+
+    speaker: Speaker
+    text: NonEmptyStr = Field(repr=False)  # may be an answer: hidden from repr()
+    thread_id: NonEmptyStr | None = None  # the question thread it belongs to, if any
+    at: UtcDatetime = Field(default_factory=utc_now)
+
+
+class CandidateQuestion(AppModel):
+    """A question the candidate asked at the end, and the interviewer's reply."""
+
+    question: NonEmptyStr = Field(repr=False)
+    reply: NonEmptyStr
+
+
+MAX_DIFFICULTY_SHIFT = 2
+
+
 class Session(AppModel):
     schema_version: int = SCHEMA_VERSION
     id: NonEmptyStr = Field(default_factory=new_id)
@@ -38,6 +62,11 @@ class Session(AppModel):
     state: SessionState = SessionState.PREPARING
     threads: list[QuestionThread] = Field(default_factory=list)
     scores: list[ThreadScore] = Field(default_factory=list)  # quiet: shown only in the report
+    transcript: list[TranscriptEntry] = Field(default_factory=list)
+    candidate_questions: list[CandidateQuestion] = Field(default_factory=list)
+    current_thread_id: NonEmptyStr | None = None  # the thread being asked right now
+    # Moves question difficulty up or down from each section's target (difficulty adjustment).
+    difficulty_shift: int = Field(default=0, ge=-MAX_DIFFICULTY_SHIFT, le=MAX_DIFFICULTY_SHIFT)
 
     @field_validator("schema_version")
     @classmethod
@@ -64,6 +93,9 @@ class Session(AppModel):
                 if self.plan.question(thread.question.id) is None:
                     raise ValueError("a thread asks a question that isn't in the plan")
 
+        if self.current_thread_id is not None and self.current_thread_id not in thread_ids:
+            raise ValueError("the current thread isn't in the session")
+
         threads = {t.id: t for t in self.threads}
         scored: set[str] = set()
         for score in self.scores:
@@ -88,6 +120,19 @@ class Session(AppModel):
 
     def score_for(self, thread_id: str) -> ThreadScore | None:
         return next((s for s in self.scores if s.thread_id == thread_id), None)
+
+    def say(self, speaker: Speaker, text: str, thread_id: str | None = None) -> TranscriptEntry:
+        """Add a chat message (checked; appending to the list directly would skip the checks)."""
+        entry = TranscriptEntry(speaker=speaker, text=text, thread_id=thread_id)
+        self.transcript = [*self.transcript, entry]
+        return entry
+
+    def last_said_by(self, speaker: Speaker) -> TranscriptEntry | None:
+        return next((e for e in reversed(self.transcript) if e.speaker is speaker), None)
+
+    @property
+    def current_thread(self) -> QuestionThread | None:
+        return self.thread(self.current_thread_id) if self.current_thread_id else None
 
     def touch(self) -> None:
         """Mark the session as changed now."""

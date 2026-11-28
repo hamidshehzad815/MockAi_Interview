@@ -1,0 +1,21 @@
+Interview:
+- Level: {level} ({level_description})
+- Topic or role: {topic}
+
+Section: {section}
+- Purpose: {purpose}
+- Allowed dimensions: {dimensions}
+- Write {count} question(s) with these difficulties: {difficulties}
+
+Candidate profile (from the redacted resume):
+<document>
+{profile}
+</document>
+
+Job requirements (from the redacted job posting):
+<document>
+{job}
+</document>
+
+Questions to avoid (already asked):
+{avoid}

@@ -23,7 +23,7 @@ There is no project server, and everything is stored on your machine.
 
 ## Run it locally
 
-> Version 1 is still being built. Right now the server only has a health check.
+> Version 1 is still being built. The interview engine and scoring work, but there are no screens yet: the server only has a health check.
 
 You need Python 3.11 or newer and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 

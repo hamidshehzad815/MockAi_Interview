@@ -15,6 +15,8 @@ from app.llm import LLMError, LLMProvider, get_provider
 
 SYSTEM = "You are a connectivity check. Follow the instructions exactly."
 PROMPT = 'Reply with JSON: {"ok": true}'
+# A check should answer fast: one try, 20 s at most.
+CHECK_TIMEOUT_S = 20.0
 
 
 class CheckReply(BaseModel):
@@ -35,7 +37,7 @@ async def run_check(provider: LLMProvider) -> str:
 
 def main() -> int:
     try:
-        provider = get_provider(get_settings())
+        provider = get_provider(get_settings(), timeout_s=CHECK_TIMEOUT_S, transient_retries=0)
         print(asyncio.run(run_check(provider)))
     except LLMError as exc:
         print(f"LLM check failed: {exc}", file=sys.stderr)

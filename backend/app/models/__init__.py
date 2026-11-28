@@ -22,7 +22,14 @@ from app.models.profile import (
 )
 from app.models.question import KeyPoint, Question, Rubric
 from app.models.score import DimensionScore, KeyPointResult, KeyPointStatus, ThreadScore
-from app.models.session import SCHEMA_VERSION, Session, SessionState
+from app.models.session import (
+    SCHEMA_VERSION,
+    CandidateQuestion,
+    Session,
+    SessionState,
+    Speaker,
+    TranscriptEntry,
+)
 from app.models.setup import InterviewSetup
 from app.models.thread import MAX_FOLLOW_UPS, FollowUp, FollowUpReason, QuestionThread
 
@@ -59,6 +66,9 @@ __all__ = [
     "ExperienceEntry",
     "JobRequirements",
     "Project",
+    "CandidateQuestion",
+    "Speaker",
+    "TranscriptEntry",
     "new_id",
     "utc_now",
 ]

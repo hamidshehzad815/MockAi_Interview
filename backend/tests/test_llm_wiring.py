@@ -70,7 +70,7 @@ def test_main_success_and_failure_never_print_the_key(
         check_module, "get_settings", lambda: make_settings(gemini_api_key=SecretStr(FAKE_KEY))
     )
     responses = iter([FakeProvider(CheckReply(ok=True)), FakeProvider(LLMRateLimited("quota"))])
-    monkeypatch.setattr(check_module, "get_provider", lambda _settings: next(responses))
+    monkeypatch.setattr(check_module, "get_provider", lambda _settings, **_: next(responses))
 
     assert check_module.main() == 0
     assert check_module.main() == 1
@@ -78,3 +78,28 @@ def test_main_success_and_failure_never_print_the_key(
     assert "Fake OK" in out.out
     assert "quota" in out.err
     assert FAKE_KEY not in out.out + out.err
+
+
+def test_check_uses_a_short_timeout_and_no_retries(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: dict[str, object] = {}
+
+    def fake_get_provider(_settings: Settings, **options: object) -> FakeProvider:
+        seen.update(options)
+        return FakeProvider(CheckReply(ok=True))
+
+    monkeypatch.setattr(
+        check_module, "get_settings", lambda: make_settings(gemini_api_key=SecretStr(FAKE_KEY))
+    )
+    monkeypatch.setattr(check_module, "get_provider", fake_get_provider)
+    assert check_module.main() == 0
+    assert seen == {"timeout_s": 20.0, "transient_retries": 0}
+
+
+def test_get_provider_passes_timeout_and_retries() -> None:
+    settings = make_settings(gemini_api_key=SecretStr(FAKE_KEY))
+    provider = get_provider(settings, timeout_s=5, transient_retries=0)
+    assert provider._timeout_s == 5
+    assert provider._transient_retries == 0
+    default = get_provider(settings)
+    assert default._timeout_s == 45.0
+    assert default._transient_retries == 2

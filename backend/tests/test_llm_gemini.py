@@ -248,3 +248,14 @@ async def test_errors_and_logs_never_contain_prompt_or_key(
         assert PROMPT not in text
         assert "my secret answer text" not in text
         assert FAKE_KEY not in text
+
+
+async def test_retries_can_be_turned_off() -> None:
+    models = StubModels([api_error(503, "UNAVAILABLE"), GOOD_JSON])
+    client = SimpleNamespace(aio=SimpleNamespace(models=models))
+    provider = GeminiProvider(
+        api_key=FAKE_KEY, model="gemini-test", client=client, retry_delay_s=0, transient_retries=0
+    )
+    with pytest.raises(LLMUnavailable):
+        await provider.generate_text(system="s", prompt="p")
+    assert len(models.requests) == 1
