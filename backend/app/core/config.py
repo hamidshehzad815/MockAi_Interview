@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     # Optional at startup: the app runs without a key and reports that it is missing.
     # SecretStr keeps the value out of repr(), str() and logs.
     gemini_api_key: SecretStr | None = None
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.8-flash"
 
     data_dir: Path = REPO_ROOT / "data"
 

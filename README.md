@@ -43,7 +43,9 @@ Open <http://127.0.0.1:8000/api/health> to check that it is running. The server 
 Run these from the `backend/` folder:
 
 ```bash
-uv run pytest                                          # tests
+uv run pytest                                          # tests (no internet needed)
+uv run pytest -m live                                  # tests that call Gemini with your key
+uv run python -m app.llm.check                         # check that your key and model work
 uv run ruff check . && uv run ruff format --check .    # lint and formatting
 uv run uvicorn app.main:app --reload                   # server that restarts on code changes
 ```
