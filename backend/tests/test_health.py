@@ -46,4 +46,10 @@ def test_health_reports_key_set(client_with_key: TestClient) -> None:
 def test_health_never_returns_the_key(client_with_key: TestClient) -> None:
     response = client_with_key.get("/api/health")
     assert FAKE_KEY not in response.text
-    assert set(response.json()) == {"status", "version", "llm_configured"}
+    assert set(response.json()) == {
+        "status",
+        "version",
+        "llm_configured",
+        "llm_provider",
+        "llm_model",
+    }

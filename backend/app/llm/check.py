@@ -17,6 +17,7 @@ SYSTEM = "You are a connectivity check. Follow the instructions exactly."
 PROMPT = 'Reply with JSON: {"ok": true}'
 # A check should answer fast: one try, 20 s at most.
 CHECK_TIMEOUT_S = 20.0
+LABELS = {"gemini": "Gemini", "openai-compatible": "OpenAI-compatible server"}
 
 
 class CheckReply(BaseModel):
@@ -32,7 +33,8 @@ async def run_check(provider: LLMProvider) -> str:
     elapsed = time.monotonic() - started
     if not reply.ok:
         raise LLMError(f"{provider.name} answered, but not as expected")
-    return f"{provider.name.capitalize()} OK (model {provider.model}, {elapsed:.1f}s)"
+    label = LABELS.get(provider.name, provider.name.capitalize())
+    return f"{label} OK (model {provider.model}, {elapsed:.1f}s)"
 
 
 def main() -> int:

@@ -14,8 +14,10 @@ router = APIRouter()
 class HealthResponse(BaseModel):
     status: Literal["ok"]
     version: str
-    # Only says whether a key is set; the key itself is never returned.
+    # Only says whether the LLM is set up; keys are never returned.
     llm_configured: bool
+    llm_provider: str
+    llm_model: str
 
 
 @router.get("/health")
@@ -24,4 +26,6 @@ def health(settings: Annotated[Settings, Depends(get_settings)]) -> HealthRespon
         status="ok",
         version=__version__,
         llm_configured=settings.llm_configured,
+        llm_provider=settings.llm_provider.value,
+        llm_model=settings.llm_model,
     )

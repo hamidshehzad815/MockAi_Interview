@@ -3,7 +3,6 @@
 import asyncio
 import importlib
 import logging
-import time
 from collections.abc import Callable
 from typing import Any, TypeVar
 
@@ -20,14 +19,11 @@ from app.llm.errors import (
     LLMRateLimited,
     LLMUnavailable,
 )
+from app.llm.retry import DEFAULT_TIMEOUT_S, TRANSIENT_RETRIES, with_retries
 
 logger = logging.getLogger(__name__)
 
 R = TypeVar("R")
-
-DEFAULT_TIMEOUT_S = 45.0
-TRANSIENT_RETRIES = 2  # rate limit / server error / network: up to 2 retries
-INVALID_OUTPUT_RETRIES = 1  # broken or empty output: 1 retry
 
 
 def _network_error_types() -> tuple[type[BaseException], ...]:
@@ -95,33 +91,13 @@ class GeminiProvider:
         config: types.GenerateContentConfig,
         parse: Callable[[str], R],
     ) -> R:
-        transient_left = self._transient_retries
-        invalid_left = INVALID_OUTPUT_RETRIES
-        attempt = 0
-        while True:
-            attempt += 1
-            started = time.monotonic()
-            try:
-                result = parse(await self._send_once(prompt, config))
-            except LLMInvalidOutput as exc:
-                self._log(kind, attempt, started, exc)
-                if invalid_left > 0:
-                    invalid_left -= 1
-                    continue
-                raise
-            except (LLMRateLimited, LLMUnavailable) as exc:
-                self._log(kind, attempt, started, exc)
-                if transient_left > 0:
-                    used = self._transient_retries - transient_left
-                    transient_left -= 1
-                    await asyncio.sleep(self._retry_delay_s * (2**used))
-                    continue
-                raise
-            except LLMError as exc:
-                self._log(kind, attempt, started, exc)
-                raise
-            self._log(kind, attempt, started, None)
-            return result
+        return await with_retries(
+            lambda: self._send_once(prompt, config),
+            parse,
+            transient_retries=self._transient_retries,
+            retry_delay_s=self._retry_delay_s,
+            log_name=f"gemini {kind} model={self.model}",
+        )
 
     async def _send_once(self, prompt: str, config: types.GenerateContentConfig) -> str:
         """One request to Gemini. Returns the response text or raises an `LLMError`."""
@@ -167,14 +143,3 @@ class GeminiProvider:
         candidates = getattr(response, "candidates", None) or []
         reason = getattr(candidates[0], "finish_reason", None) if candidates else None
         return f" (finish reason: {getattr(reason, 'name', reason)})" if reason else ""
-
-    def _log(self, kind: str, attempt: int, started: float, error: Exception | None) -> None:
-        # Metadata only: never the key, the prompt or the model's answer.
-        logger.debug(
-            "gemini %s model=%s attempt=%d duration=%.2fs result=%s",
-            kind,
-            self.model,
-            attempt,
-            time.monotonic() - started,
-            type(error).__name__ if error else "ok",
-        )

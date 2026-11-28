@@ -227,7 +227,7 @@ async def test_other_bad_request_raises_general_llm_error() -> None:
 async def test_errors_and_logs_never_contain_prompt_or_key(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    caplog.set_level(logging.DEBUG, logger="app.llm.gemini")
+    caplog.set_level(logging.DEBUG, logger="app.llm")
     outcomes = [
         "my secret answer text",  # invalid JSON (echoes private text)
         "my secret answer text",
