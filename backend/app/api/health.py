@@ -1,12 +1,12 @@
 """Health check: is the server up, and is an LLM key set?"""
 
-from typing import Annotated, Literal
+from typing import Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 from pydantic import BaseModel
 
 from app import __version__
-from app.core.config import Settings, get_settings
+from app.api.services import ServicesDep
 
 router = APIRouter()
 
@@ -21,7 +21,8 @@ class HealthResponse(BaseModel):
 
 
 @router.get("/health")
-def health(settings: Annotated[Settings, Depends(get_settings)]) -> HealthResponse:
+def health(services: ServicesDep) -> HealthResponse:
+    settings = services.settings
     return HealthResponse(
         status="ok",
         version=__version__,

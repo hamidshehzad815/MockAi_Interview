@@ -222,3 +222,32 @@ export interface Report {
   top_three: string[]
   notes: string[]
 }
+
+export type ProviderName = 'gemini' | 'openai_compatible'
+
+export interface KeyInfo {
+  set: boolean
+  hint: string | null
+  source: 'app' | 'env' | null
+}
+
+export interface AppSettings {
+  llm_provider: ProviderName
+  gemini_model: string
+  openai_base_url: string
+  openai_model: string
+  gemini_key: KeyInfo
+  openai_key: KeyInfo
+  configured: boolean
+  keychain: boolean
+  data_dir: string
+}
+
+export interface SettingsInput {
+  llm_provider: ProviderName
+  gemini_model: string
+  openai_base_url: string
+  openai_model: string
+  gemini_api_key?: string | null // undefined/null: keep, '': remove
+  openai_api_key?: string | null
+}

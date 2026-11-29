@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app import __version__
-from app.api import documents, health, interviews, topics
+from app.api import documents, health, interviews, settings, topics
 from app.api.errors import add_error_handlers
 from app.api.frontend import mount_frontend
 from app.api.security import RequireClientHeader, SecurityHeaders, allowed_hosts
@@ -39,6 +39,7 @@ def create_app() -> FastAPI:
     app.include_router(documents.router, prefix="/api")
     app.include_router(interviews.router, prefix="/api")
     app.include_router(topics.router, prefix="/api")
+    app.include_router(settings.router, prefix="/api")
     mount_frontend(app)
     return app
 

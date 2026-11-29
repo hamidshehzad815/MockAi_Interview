@@ -56,7 +56,7 @@ async def test_run_check_reports_model_and_time() -> None:
 def test_main_without_key_prints_clear_error(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setattr(check_module, "get_settings", make_settings)
+    monkeypatch.setattr(check_module, "effective_settings", make_settings)
     assert check_module.main() == 1
     err = capsys.readouterr().err
     assert "LLM check failed" in err
@@ -67,7 +67,9 @@ def test_main_success_and_failure_never_print_the_key(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setattr(
-        check_module, "get_settings", lambda: make_settings(gemini_api_key=SecretStr(FAKE_KEY))
+        check_module,
+        "effective_settings",
+        lambda: make_settings(gemini_api_key=SecretStr(FAKE_KEY)),
     )
     responses = iter([FakeProvider(CheckReply(ok=True)), FakeProvider(LLMRateLimited("quota"))])
     monkeypatch.setattr(check_module, "get_provider", lambda _settings, **_: next(responses))
@@ -88,7 +90,9 @@ def test_check_uses_a_short_timeout_and_no_retries(monkeypatch: pytest.MonkeyPat
         return FakeProvider(CheckReply(ok=True))
 
     monkeypatch.setattr(
-        check_module, "get_settings", lambda: make_settings(gemini_api_key=SecretStr(FAKE_KEY))
+        check_module,
+        "effective_settings",
+        lambda: make_settings(gemini_api_key=SecretStr(FAKE_KEY)),
     )
     monkeypatch.setattr(check_module, "get_provider", fake_get_provider)
     assert check_module.main() == 0

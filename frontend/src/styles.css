@@ -209,6 +209,9 @@ code {
   gap: 0.15rem;
 }
 .nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   padding: 0.35rem 0.7rem;
   border-radius: var(--radius-sm);
   color: var(--text-2);
@@ -225,6 +228,7 @@ code {
   font-weight: 500;
 }
 .status {
+  text-decoration: none;
   margin-left: auto;
   display: inline-flex;
   align-items: center;
@@ -339,6 +343,11 @@ code {
   margin: 1rem auto 0;
   max-width: 1040px;
   width: calc(100% - 2.5rem);
+}
+.banner.ok {
+  background: color-mix(in srgb, var(--band-strong) 10%, var(--surface));
+  border-color: color-mix(in srgb, var(--band-strong) 35%, transparent);
+  color: var(--band-strong-text);
 }
 .banner.warn {
   background: var(--warn-bg);
@@ -566,6 +575,13 @@ textarea {
   flex-wrap: wrap;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+.grow {
+  flex: 1;
+  min-width: 12rem;
+}
+.settings {
+  max-width: 760px;
 }
 .mono {
   font-family: var(--font-mono);

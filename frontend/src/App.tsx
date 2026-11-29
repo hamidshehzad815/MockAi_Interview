@@ -1,27 +1,41 @@
-import { Lock } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Lock, Settings as SettingsIcon } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from './api'
 import { Logo } from './components/Logo'
 import { History } from './pages/History'
 import { Interview } from './pages/Interview'
 import { ReportPage } from './pages/Report'
+import { SETTINGS_CHANGED, SettingsPage } from './pages/Settings'
 import { Setup } from './pages/Setup'
-import { href, useRoute } from './router'
+import { href, navigate, useRoute } from './router'
 import type { Health } from './types'
 
 export function App() {
   const route = useRoute()
   const [health, setHealth] = useState<Health | null>(null)
   const [offline, setOffline] = useState(false)
+  const sentToSettings = useRef(false)
+
+  // First start without a model: go straight to Settings (once per launch).
+  useEffect(() => {
+    if (health && !health.llm_configured && !sentToSettings.current) {
+      sentToSettings.current = true
+      if (route.page === 'setup') navigate({ page: 'settings' })
+    }
+  }, [health, route.page])
 
   useEffect(() => {
-    api
-      .health()
-      .then((h) => {
-        setHealth(h)
-        setOffline(false)
-      })
-      .catch(() => setOffline(true))
+    const refresh = () =>
+      api
+        .health()
+        .then((h) => {
+          setHealth(h)
+          setOffline(false)
+        })
+        .catch(() => setOffline(true))
+    void refresh()
+    window.addEventListener(SETTINGS_CHANGED, refresh)
+    return () => window.removeEventListener(SETTINGS_CHANGED, refresh)
   }, [route.page])
 
   return (
@@ -47,35 +61,45 @@ export function App() {
             >
               History
             </a>
+            <a
+              className={route.page === 'settings' ? 'active' : ''}
+              aria-current={route.page === 'settings' ? 'page' : undefined}
+              href={href({ page: 'settings' })}
+            >
+              <SettingsIcon className="icon" aria-hidden="true" /> Settings
+            </a>
           </nav>
           {health && (
-            <span
+            <a
+              href={href({ page: 'settings' })}
               className={`status ${health.llm_configured ? '' : 'warn'}`}
               title="The model that writes the questions and scores your answers"
             >
               <span className="dot" aria-hidden="true" />
               {health.llm_configured ? health.llm_model : 'No model set up'}
-            </span>
+            </a>
           )}
         </div>
       </header>
 
       {offline && (
         <div className="banner error" role="alert">
-          Can't reach the app's server. Start it with <code>uv run python -m app</code> in the{' '}
-          <code>backend</code> folder, then reload this page.
+          Can't reach the app's server. Restart the app (or, from the code, run{' '}
+          <code>uv run python -m app</code> in the <code>backend</code> folder), then reload.
         </div>
       )}
-      {health && !health.llm_configured && (
+      {health && !health.llm_configured && route.page !== 'settings' && (
         <div className="banner warn" role="status">
-          No model is set up yet. Add your <code>GEMINI_API_KEY</code> to the <code>.env</code> file
-          (or set up Ollama, see <code>.env.example</code>) and restart the server.
+          No AI model is set up yet.{' '}
+          <a href={href({ page: 'settings' })}>Open Settings</a> to add a free Gemini key or choose
+          a model on this computer.
         </div>
       )}
 
       <main className="main">
         {route.page === 'setup' && <Setup />}
         {route.page === 'history' && <History />}
+        {route.page === 'settings' && <SettingsPage />}
         {route.page === 'interview' && <Interview key={route.id} id={route.id} />}
         {route.page === 'report' && <ReportPage key={route.id} id={route.id} />}
       </main>

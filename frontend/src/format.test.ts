@@ -29,6 +29,7 @@ describe('router', () => {
   it('parses and builds routes', () => {
     expect(parseRoute('')).toEqual({ page: 'setup' })
     expect(parseRoute('#/history')).toEqual({ page: 'history' })
+    expect(parseRoute('#/settings')).toEqual({ page: 'settings' })
     expect(parseRoute('#/interview/0123456789ab')).toEqual({ page: 'interview', id: '0123456789ab' })
     expect(parseRoute('#/report/0123456789ab')).toEqual({ page: 'report', id: '0123456789ab' })
     expect(parseRoute('#/report/../../x')).toEqual({ page: 'setup' })

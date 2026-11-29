@@ -1,5 +1,6 @@
 """Serve the built screens (frontend/dist) at /, next to the API."""
 
+import os
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -18,8 +19,15 @@ NOT_BUILT = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <code>/api</code>.</p></body></html>"""
 
 
-def mount_frontend(app: FastAPI, dist: Path = FRONTEND_DIST) -> None:
+def frontend_dir() -> Path:
+    """The built screens: inside a packaged app the launcher says where they are."""
+    override = os.environ.get("MOCK_INTERVIEWER_FRONTEND")
+    return Path(override) if override else FRONTEND_DIST
+
+
+def mount_frontend(app: FastAPI, dist: Path | None = None) -> None:
     """Call last, after the API routes, so /api always wins."""
+    dist = dist or frontend_dir()
     if (dist / "index.html").is_file():
         app.mount("/", StaticFiles(directory=dist, html=True), name="frontend")
         return

@@ -19,7 +19,7 @@ import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from app.core.config import get_settings
+from app.core.user_settings import effective_settings
 from app.evals.hand_scored import DEFAULT_DIR, TopicSet, load_sets, to_thread
 from app.llm import LLMError, LLMProvider, get_provider
 from app.scoring import ScoringError, score_thread
@@ -155,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
         print("No hand-scored files found.", file=sys.stderr)
         return 1
     try:
-        llm = get_provider(get_settings())
+        llm = get_provider(effective_settings())
         results = asyncio.run(
             compare(
                 sets,

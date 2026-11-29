@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -18,13 +19,13 @@ def client_with(settings: Settings) -> Iterator[TestClient]:
 
 
 @pytest.fixture
-def client_without_key() -> Iterator[TestClient]:
-    yield from client_with(Settings(_env_file=None, gemini_api_key=None))
+def client_without_key(tmp_path: Path) -> Iterator[TestClient]:
+    yield from client_with(Settings(_env_file=None, gemini_api_key=None, data_dir=tmp_path))
 
 
 @pytest.fixture
-def client_with_key() -> Iterator[TestClient]:
-    yield from client_with(Settings(_env_file=None, gemini_api_key=FAKE_KEY))
+def client_with_key(tmp_path: Path) -> Iterator[TestClient]:
+    yield from client_with(Settings(_env_file=None, gemini_api_key=FAKE_KEY, data_dir=tmp_path))
 
 
 def test_health_ok(client_without_key: TestClient) -> None:

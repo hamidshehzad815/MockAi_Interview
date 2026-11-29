@@ -1,5 +1,6 @@
 """App settings, read from environment variables and the repo-root `.env` file."""
 
+import sys
 from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
@@ -18,7 +19,8 @@ class LLMProviderName(StrEnum):
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=REPO_ROOT / ".env",
+        # A packaged desktop app uses the Settings screen, never a stray .env file.
+        env_file=None if getattr(sys, "frozen", False) else REPO_ROOT / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
     )

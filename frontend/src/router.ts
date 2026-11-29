@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 export type Route =
   | { page: 'setup' }
   | { page: 'history' }
+  | { page: 'settings' }
   | { page: 'interview'; id: string }
   | { page: 'report'; id: string }
 
@@ -17,6 +18,7 @@ export function parseRoute(hash: string): Route {
   match = path.match(new RegExp(`^/report/${ID}$`))
   if (match) return { page: 'report', id: match[1] }
   if (path === '/history') return { page: 'history' }
+  if (path === '/settings') return { page: 'settings' }
   return { page: 'setup' }
 }
 
@@ -26,6 +28,8 @@ export function href(route: Route): string {
       return '#/'
     case 'history':
       return '#/history'
+    case 'settings':
+      return '#/settings'
     case 'interview':
       return `#/interview/${route.id}`
     case 'report':

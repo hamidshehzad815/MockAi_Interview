@@ -18,12 +18,14 @@ These are not up for debate in a pull request; open an issue if you think one sh
 You need [uv](https://docs.astral.sh/uv/) and Node.js 20+.
 
 ```bash
-cp .env.example .env     # add a Gemini key, or set up Ollama (see the README)
+cp .env.example .env     # optional: or set the model on the app's Settings screen
 cd backend && uv sync
 cd ../frontend && npm install
 ```
 
 Run the backend with `uv run uvicorn app.main:app --reload` (in `backend/`) and the screens with `npm run dev` (in `frontend/`), then open <http://127.0.0.1:5173>.
+
+Desktop app: `uv run --extra desktop python -m app.desktop` (in `backend/`) opens the app in its own window; `scripts/build_desktop.sh` builds the installer for your system. Tests never touch your real keychain (they use an in-memory one) or your real data folder.
 
 ## Before you send a change
 

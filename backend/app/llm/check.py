@@ -10,7 +10,7 @@ import time
 
 from pydantic import BaseModel
 
-from app.core.config import get_settings
+from app.core.user_settings import effective_settings
 from app.llm import LLMError, LLMProvider, get_provider
 
 SYSTEM = "You are a connectivity check. Follow the instructions exactly."
@@ -39,7 +39,9 @@ async def run_check(provider: LLMProvider) -> str:
 
 def main() -> int:
     try:
-        provider = get_provider(get_settings(), timeout_s=CHECK_TIMEOUT_S, transient_retries=0)
+        provider = get_provider(
+            effective_settings(), timeout_s=CHECK_TIMEOUT_S, transient_retries=0
+        )
         print(asyncio.run(run_check(provider)))
     except LLMError as exc:
         print(f"LLM check failed: {exc}", file=sys.stderr)

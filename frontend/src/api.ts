@@ -1,5 +1,6 @@
 // Talks to the local Python server. Nothing here contacts anything else.
 import type {
+  AppSettings,
   DocType,
   Health,
   InterviewSetup,
@@ -7,6 +8,7 @@ import type {
   PreparedDocument,
   Report,
   SessionSummary,
+  SettingsInput,
   Topic,
   TopicCheck,
 } from './types'
@@ -90,4 +92,14 @@ export const api = {
   retryReview: (id: string) =>
     request<{ review_available: boolean; report: Report }>('POST', `/interviews/${id}/review`),
   reportMarkdownUrl: (id: string) => `/api/interviews/${id}/report.md`,
+
+  settings: () => request<AppSettings>('GET', '/settings'),
+  saveSettings: (input: SettingsInput) => request<AppSettings>('PUT', '/settings', input),
+  testSettings: (input: SettingsInput) =>
+    request<{ ok: boolean; message: string }>('POST', '/settings/test', input),
+  listModels: (baseUrl: string, apiKey: string | null) =>
+    request<{ models: string[] }>('POST', '/settings/models', {
+      base_url: baseUrl,
+      api_key: apiKey,
+    }),
 }

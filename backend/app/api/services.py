@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import Depends, Request
 
 from app.core.config import Settings, get_settings
+from app.core.user_settings import UserSettingsStore, apply_saved
 from app.interview.flow import InterviewEngine
 from app.llm import LLMProvider, get_provider
 from app.storage import SessionStore, get_session_store
@@ -23,12 +24,22 @@ class Services:
         store: SessionStore | None = None,
         background: bool = True,
     ) -> None:
-        self.settings = settings
+        self.base_settings = settings  # from .env and the environment
+        self.user_settings = UserSettingsStore(settings.data_dir)
+        self.settings = apply_saved(settings, self.user_settings)  # what the app runs with
         self.store = store or get_session_store(settings)
+        self._fixed_llm = llm is not None  # tests pass a fake LLM that must stay
         self.background = background
         self._llm = llm
         self._engines: dict[str, InterviewEngine] = {}
         self._locks: dict[str, asyncio.Lock] = {}
+
+    def reload(self) -> None:
+        """Use the settings just saved: new interviews get the new model right away
+        (running interviews keep the model they started with)."""
+        self.settings = apply_saved(self.base_settings, self.user_settings)
+        if not self._fixed_llm:
+            self._llm = None
 
     def llm(self) -> LLMProvider:
         """The LLM from settings. Raises `LLMNotConfigured` if no key is set."""
