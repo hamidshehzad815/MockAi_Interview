@@ -1,16 +1,13 @@
+import { Lock } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api } from './api'
+import { Logo } from './components/Logo'
 import { History } from './pages/History'
 import { Interview } from './pages/Interview'
 import { ReportPage } from './pages/Report'
 import { Setup } from './pages/Setup'
 import { href, useRoute } from './router'
 import type { Health } from './types'
-
-const PROVIDER_LABEL: Record<string, string> = {
-  gemini: 'Gemini',
-  openai_compatible: 'OpenAI-compatible',
-}
 
 export function App() {
   const route = useRoute()
@@ -30,28 +27,37 @@ export function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <a className="brand" href={href({ page: 'setup' })}>
-          <img src="/favicon.svg" alt="" width={28} height={28} />
-          <span>AI Mock Interviewer</span>
-        </a>
-        <nav className="nav">
-          <a className={route.page === 'setup' ? 'active' : ''} href={href({ page: 'setup' })}>
-            New interview
+        <div className="topbar-inner">
+          <a className="brand" href={href({ page: 'setup' })}>
+            <Logo />
+            <span>Mock Interviewer</span>
           </a>
-          <a className={route.page === 'history' ? 'active' : ''} href={href({ page: 'history' })}>
-            History
-          </a>
-        </nav>
-        {health && (
-          <span
-            className={`status ${health.llm_configured ? 'ok' : 'warn'}`}
-            title="The model used for questions and scoring"
-          >
-            {health.llm_configured
-              ? `${PROVIDER_LABEL[health.llm_provider] ?? health.llm_provider} · ${health.llm_model}`
-              : 'No model set up'}
-          </span>
-        )}
+          <nav className="nav" aria-label="Main">
+            <a
+              className={route.page === 'setup' ? 'active' : ''}
+              aria-current={route.page === 'setup' ? 'page' : undefined}
+              href={href({ page: 'setup' })}
+            >
+              New interview
+            </a>
+            <a
+              className={route.page === 'history' ? 'active' : ''}
+              aria-current={route.page === 'history' ? 'page' : undefined}
+              href={href({ page: 'history' })}
+            >
+              History
+            </a>
+          </nav>
+          {health && (
+            <span
+              className={`status ${health.llm_configured ? '' : 'warn'}`}
+              title="The model that writes the questions and scores your answers"
+            >
+              <span className="dot" aria-hidden="true" />
+              {health.llm_configured ? health.llm_model : 'No model set up'}
+            </span>
+          )}
+        </div>
       </header>
 
       {offline && (
@@ -75,8 +81,11 @@ export function App() {
       </main>
 
       <footer className="footer">
-        Runs on your computer. Only the model you chose sees your answers, after personal details
-        are removed from documents.
+        <div className="footer-inner">
+          <Lock className="icon" aria-hidden="true" />
+          Runs on your computer. Only the model you chose sees your answers, after personal
+          details are removed from documents.
+        </div>
       </footer>
     </div>
   )

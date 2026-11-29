@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError, errorMessage } from './api'
-import { clock, duration, redactionSummary, splitList } from './format'
+import { clock, duration, expectedQuestions, redactionSummary, sectionLabel, splitList } from './format'
 import { href, parseRoute } from './router'
 
 describe('format', () => {
@@ -52,5 +52,14 @@ describe('api errors', () => {
     expect(new ApiError(503, 'busy').retryable).toBe(true)
     expect(new ApiError(0, 'offline').retryable).toBe(true)
     expect(new ApiError(409, 'wrong step').retryable).toBe(false)
+  })
+})
+
+describe('interview size', () => {
+  it('estimates the number of questions', () => {
+    expect(expectedQuestions('Backend developer', false)).toBe(7)
+    expect(expectedQuestions('Backend developer', true)).toBe(8)
+    expect(expectedQuestions('General behavioral', true)).toBe(6)
+    expect(sectionLabel('core skills')).toBe('Core skills')
   })
 })

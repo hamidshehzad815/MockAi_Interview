@@ -93,6 +93,12 @@ def test_whole_interview_through_the_api(client: TestClient, llm: ScriptedLLM) -
     assert body["planned"] == 7 and body["answered"] == 0
     assert body["options"] == {"soft_timer": True, "disable_paste": False}
     assert body["topic_tuned"]
+    assert [(x["name"], x["planned"], x["answered"]) for x in body["sections"]] == [
+        ("warm-up", 1, 0),
+        ("core skills", 4, 0),
+        ("behavioral", 2, 0),
+    ]
+    assert body["current_section"] == "warm-up"
     [greeting] = body["messages"]
     assert greeting["speaker"] == "interviewer" and greeting["text"].startswith("Hello")
 
@@ -101,6 +107,8 @@ def test_whole_interview_through_the_api(client: TestClient, llm: ScriptedLLM) -
     assert client.get(report_url).status_code == 409  # not finished yet
 
     body = run_to_the_end(client, interview_id)
+    assert all(x["answered"] == x["planned"] for x in body["sections"])
+    assert body["current_section"] is None
     assert body["state"] == "report" and body["report_ready"] and body["review_available"]
     assert body["answered"] == 7
     assert body["messages"][-1]["text"].endswith(CLOSING)

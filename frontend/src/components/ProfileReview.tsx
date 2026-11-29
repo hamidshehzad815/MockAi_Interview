@@ -1,4 +1,5 @@
 // Review and correct what was extracted from the resume or job posting.
+import { X } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { splitList } from '../format'
 import type { CandidateProfile, JobRequirements } from '../types'
@@ -51,7 +52,7 @@ function RemovableList({
               title="Remove (wrong or not relevant)"
               onClick={() => onRemove(i)}
             >
-              ×
+              <X size={14} aria-hidden="true" />
             </button>
           </li>
         ))}

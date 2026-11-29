@@ -1,5 +1,8 @@
+import { ArrowUp, Square, Timer } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, ApiError } from '../api'
+import { Logo } from '../components/Logo'
+import { SectionBar } from '../components/SectionBar'
 import { clock, levelLabel } from '../format'
 import { navigate } from '../router'
 import type { InterviewView, Message } from '../types'
@@ -10,6 +13,7 @@ function Bubble({ message, pending = false }: { message: Message; pending?: bool
   const mine = message.speaker === 'candidate'
   return (
     <div className={`bubble-row ${mine ? 'mine' : ''}`}>
+      {!mine && <Logo className="avatar" />}
       <div className={`bubble ${mine ? 'candidate' : 'interviewer'} ${pending ? 'pending' : ''}`}>
         <span className="who">{mine ? 'You' : 'Interviewer'}</span>
         {message.text.split(/\n+/).map((line, i) => (
@@ -141,16 +145,25 @@ export function Interview({ id }: { id: string }) {
         <div className="row">
           {view.options.soft_timer && waiting && (
             <span className="timer" aria-label="Time on this answer" title="Time on this answer">
-              ⏱ {clock(elapsed)}
+              <Timer className="icon" aria-hidden="true" /> {clock(elapsed)}
             </span>
           )}
           {view.waiting_for_answer && (
-            <button type="button" className="button ghost" onClick={endEarly} disabled={pending !== null}>
-              End interview
+            <button type="button" className="button secondary" onClick={endEarly} disabled={pending !== null}>
+              <Square className="icon" size={12} aria-hidden="true" /> End interview
             </button>
           )}
         </div>
       </div>
+
+      {view.sections.length > 0 && (
+        <SectionBar
+          sections={view.sections}
+          current={view.current_section}
+          waiting={view.waiting_for_answer}
+          followUp={view.state === 'follow_up'}
+        />
+      )}
 
       <div className="chat" aria-live="polite">
         {view.messages.map((m, i) => (
@@ -160,6 +173,7 @@ export function Interview({ id }: { id: string }) {
           <>
             <Bubble message={{ speaker: 'candidate', text: pending, at: '' }} pending />
             <div className="bubble-row">
+              <Logo className="avatar" />
               <div className="bubble interviewer typing" aria-label="The interviewer is thinking">
                 <span />
                 <span />
@@ -185,7 +199,7 @@ export function Interview({ id }: { id: string }) {
       {finishing && (
         <div className="card center">
           <p className="progress">
-            <span className="spinner" /> Scoring your answers and writing your report… this can take
+            <span className="spinner" /> Scoring your answers and writing your report. This can take
             up to a minute.
           </p>
         </div>
@@ -230,10 +244,11 @@ export function Interview({ id }: { id: string }) {
               {pasteBlocked && view.options.disable_paste
                 ? 'Pasting is turned off for this interview. '
                 : ''}
-              Ctrl/⌘ + Enter to send · {draft.length.toLocaleString()} / {MAX_CHARS.toLocaleString()}
+              <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> to send ·{' '}
+              {draft.length.toLocaleString()} / {MAX_CHARS.toLocaleString()}
             </span>
             <button className="button primary" disabled={!draft.trim() || pending !== null}>
-              Send
+              Send <ArrowUp className="icon" aria-hidden="true" />
             </button>
           </div>
         </form>

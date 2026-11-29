@@ -1,5 +1,7 @@
+import { ChevronDown, Download, Plus, RefreshCw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api, ApiError } from '../api'
+import { Meter } from '../components/Meter'
 import { BAND_LABEL, dateTime, duration, levelLabel } from '../format'
 import type { Band, QuestionFeedback, Report } from '../types'
 
@@ -38,6 +40,7 @@ function QuestionCard({ q, n }: { q: QuestionFeedback; n: number }) {
             <BandPill key={b.dimension} band={b.band} />
           ))}
         </span>
+        <ChevronDown className="icon chevron" aria-hidden="true" />
       </summary>
       <div className="q-body stack">
         <p className="small muted">{facts.join(' · ')}</p>
@@ -142,10 +145,10 @@ export function ReportPage({ id }: { id: string }) {
         </div>
         <div className="row">
           <a className="button secondary" href={api.reportMarkdownUrl(id)} download>
-            Download (Markdown)
+            <Download className="icon" aria-hidden="true" /> Download
           </a>
           <a className="button primary" href="#/">
-            New interview
+            <Plus className="icon" aria-hidden="true" /> New interview
           </a>
         </div>
       </div>
@@ -160,6 +163,7 @@ export function ReportPage({ id }: { id: string }) {
         <div className="card row spread">
           <span className="small">The overall review (summary, level per area, patterns) is missing.</span>
           <button type="button" className="button secondary" onClick={retryReview} disabled={retrying}>
+            <RefreshCw className="icon" aria-hidden="true" />
             {retrying ? 'Writing…' : 'Try again'}
           </button>
         </div>
@@ -193,29 +197,35 @@ export function ReportPage({ id }: { id: string }) {
             Bands, not percentages. Each one is backed by quotes from your answers and judged for
             the {levelLabel(report.level).toLowerCase()} level.
           </p>
-          <div className="dimension-grid">
+          <div className="skills card">
             {report.dimensions.map((d) => (
-              <article key={d.dimension} className="card dimension">
-                <header className="row spread">
-                  <h3>{d.label}</h3>
+              <details key={d.dimension} className="skill">
+                <summary>
+                  <span className="skill-name">{d.label}</span>
+                  <Meter band={d.band} />
                   <BandPill band={d.band} />
-                </header>
-                <p className="small muted">
-                  Based on {d.question_count} answer{d.question_count > 1 ? 's' : ''}
-                  {d.limited_evidence ? ' (limited evidence)' : ''}
-                </p>
-                {d.evidence.map((e, i) => (
-                  <div key={i} className="evidence">
-                    <p className="small">
-                      <BandPill band={e.band} /> <span className="muted">on</span> {e.question}
-                    </p>
-                    {e.quotes.map((quote, j) => (
-                      <blockquote key={j}>“{quote}”</blockquote>
-                    ))}
-                    <p className="small">{e.reason}</p>
-                  </div>
-                ))}
-              </article>
+                  <span className="skill-basis small muted">
+                    {d.question_count} answer{d.question_count > 1 ? 's' : ''}
+                    {d.limited_evidence ? ', limited' : ''}
+                  </span>
+                  <span className="skill-toggle small">
+                    Evidence <ChevronDown className="icon chevron" aria-hidden="true" />
+                  </span>
+                </summary>
+                <div className="skill-body">
+                  {d.evidence.map((e, i) => (
+                    <div key={i} className="evidence">
+                      <p className="small">
+                        <BandPill band={e.band} /> <span className="muted">on</span> {e.question}
+                      </p>
+                      {e.quotes.map((quote, j) => (
+                        <blockquote key={j}>“{quote}”</blockquote>
+                      ))}
+                      <p className="small">{e.reason}</p>
+                    </div>
+                  ))}
+                </div>
+              </details>
             ))}
           </div>
         </section>

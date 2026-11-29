@@ -42,6 +42,12 @@ class Message(BaseModel):
     at: datetime
 
 
+class SectionProgress(BaseModel):
+    name: str  # e.g. "core skills"
+    planned: int
+    answered: int
+
+
 class InterviewView(BaseModel):
     id: str
     topic: str
@@ -52,6 +58,8 @@ class InterviewView(BaseModel):
     messages: list[Message]
     planned: int  # questions in the outline
     answered: int
+    sections: list[SectionProgress]  # in interview order, for the progress bar
+    current_section: str | None  # the section of the question being asked
     waiting_for_answer: bool  # the candidate can type now
     report_ready: bool
     review_available: bool
@@ -81,6 +89,19 @@ def view(session: Session) -> InterviewView:
         messages=[Message(speaker=e.speaker, text=e.text, at=e.at) for e in session.transcript],
         planned=sum(s.question_count for s in plan.sections) if plan else 0,
         answered=sum(1 for t in session.threads if t.answer is not None),
+        sections=[
+            SectionProgress(
+                name=s.name,
+                planned=s.question_count,
+                answered=sum(
+                    1
+                    for t in session.threads
+                    if t.question.section == s.name and t.answer is not None
+                ),
+            )
+            for s in (plan.sections if plan else [])
+        ],
+        current_section=current.question.section if (current := session.current_thread) else None,
         waiting_for_answer=session.state in CONVERSATION,
         report_ready=session.state is S.REPORT,
         review_available=session.review is not None,

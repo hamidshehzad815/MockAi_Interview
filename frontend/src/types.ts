@@ -102,6 +102,12 @@ export interface Message {
   at: string
 }
 
+export interface SectionProgress {
+  name: string
+  planned: number
+  answered: number
+}
+
 export interface InterviewView {
   id: string
   topic: string
@@ -112,6 +118,8 @@ export interface InterviewView {
   messages: Message[]
   planned: number
   answered: number
+  sections: SectionProgress[]
+  current_section: string | null
   waiting_for_answer: boolean
   report_ready: boolean
   review_available: boolean

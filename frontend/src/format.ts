@@ -93,3 +93,14 @@ export function splitList(text: string): string[] {
   }
   return result
 }
+
+/** "core skills" → "Core skills" */
+export function sectionLabel(name: string): string {
+  return name.charAt(0).toUpperCase() + name.slice(1)
+}
+
+/** How many questions the interview will have (the outline is fixed per topic type). */
+export function expectedQuestions(topic: string, hasResume: boolean): number {
+  if (/behaviou?ral|soft skills/i.test(topic)) return 6 // warm-up, 4 behavioral, motivation
+  return 1 + 4 + (hasResume ? 1 : 0) + 2 // warm-up, core, experience, behavioral
+}

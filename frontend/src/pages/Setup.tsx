@@ -1,9 +1,10 @@
+import { ArrowRight, Check, Info, Lock, Minus } from 'lucide-react'
 import { type FormEvent, useEffect, useState } from 'react'
 import { api, ApiError } from '../api'
 import { DocumentUpload } from '../components/DocumentUpload'
-import { LEVELS } from '../format'
+import { expectedQuestions, LEVELS, levelLabel } from '../format'
 import { navigate } from '../router'
-import type { Level, PreparedDocument, Topic, TopicCheck } from '../types'
+import type { Health, Level, PreparedDocument, Topic, TopicCheck } from '../types'
 
 export function Setup() {
   const [level, setLevel] = useState<Level>('beginner')
@@ -18,9 +19,11 @@ export function Setup() {
   const [uploading, setUploading] = useState(0)
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [health, setHealth] = useState<Health | null>(null)
 
   useEffect(() => {
     api.topics().then(setTopics).catch(() => setTopics([]))
+    api.health().then(setHealth).catch(() => setHealth(null))
   }, [])
 
   useEffect(() => {
@@ -33,6 +36,7 @@ export function Setup() {
   }, [topic])
 
   const shownCheck = topic.trim() ? check : null
+  const questions = expectedQuestions(topic, resume !== null)
   const onBusy = (busy: boolean) => setUploading((n) => n + (busy ? 1 : -1))
 
   async function start(event: FormEvent) {
@@ -61,8 +65,11 @@ export function Setup() {
   }
 
   return (
-    <form className="stack setup" onSubmit={start}>
+    <form className="setup" onSubmit={start}>
       <section className="hero">
+        <span className="eyebrow">
+          <Lock className="icon" aria-hidden="true" /> Free, open source, runs on your computer
+        </span>
         <h1>Practice an interview</h1>
         <p className="muted">
           Pick a level and a topic. You'll get a realistic interview with follow-up questions,
@@ -70,8 +77,13 @@ export function Setup() {
         </p>
       </section>
 
+      <div className="setup-grid">
+      <div className="stack">
       <section className="card stack">
-        <h2>1. Your level</h2>
+        <div className="section-title">
+          <span className="step">1</span>
+          <h2>Your level</h2>
+        </div>
         <div className="level-grid" role="radiogroup" aria-label="Level">
           {LEVELS.map((l) => (
             <label key={l.value} className={`level-option ${level === l.value ? 'selected' : ''}`}>
@@ -90,14 +102,17 @@ export function Setup() {
       </section>
 
       <section className="card stack">
-        <h2>2. Topic or role</h2>
+        <div className="section-title">
+          <span className="step">2</span>
+          <h2>Topic or role</h2>
+        </div>
         <label className="field">
           <span className="small muted">Any role or topic, for example "backend developer".</span>
           <input
             className="big-input"
             value={topic}
             maxLength={200}
-            placeholder="e.g. Frontend developer"
+            placeholder="Frontend developer"
             onChange={(e) => setTopic(e.target.value)}
             autoFocus
           />
@@ -115,26 +130,38 @@ export function Setup() {
           ))}
         </div>
         {shownCheck && (
-          <p className={`small ${shownCheck.tuned ? 'ok-text' : 'muted'}`}>
-            {shownCheck.tuned
-              ? `✓ Tuned topic: ${shownCheck.title}. Questions follow a topic guide.`
-              : "This topic isn't one of the tuned ones yet, so questions and scores are less tested. It still works."}
+          <p className={`small hint ${shownCheck.tuned ? 'ok-text' : 'muted'}`}>
+            {shownCheck.tuned ? (
+              <>
+                <Check className="icon" aria-hidden="true" /> Tuned topic: {shownCheck.title}.
+                Questions follow a topic guide.
+              </>
+            ) : (
+              <>
+                <Info className="icon" aria-hidden="true" /> Not a tuned topic yet, so questions
+                and scores are less tested. It still works.
+              </>
+            )}
           </p>
         )}
       </section>
 
       <section className="card stack">
-        <h2>3. Documents</h2>
+        <div className="section-title">
+          <span className="step">3</span>
+          <h2>Documents</h2>
+          <span className="small muted">optional</span>
+        </div>
         <p className="muted small">
-          Optional. Files are read on this computer. Your name, email, phone, address and links
-          are removed before anything is sent to the model, and you can check the result.
+          Files are read on this computer. Your name, email, phone, address and links are removed
+          before anything is sent to the model, and you can check the result.
         </p>
         <label className="field">
-          <span className="small">Other names to hide (optional, comma separated)</span>
+          <span className="field-label">Other names to hide</span>
           <input
             value={knownNames}
             maxLength={500}
-            placeholder="e.g. your full name as written, a nickname"
+            placeholder="Your full name as written, a nickname (comma separated)"
             onChange={(e) => setKnownNames(e.target.value)}
           />
         </label>
@@ -151,16 +178,20 @@ export function Setup() {
           value={job}
           onChange={setJob}
           onBusy={onBusy}
+          allowPaste
         />
       </section>
 
       <section className="card stack">
-        <h2>4. Options</h2>
+        <div className="section-title">
+          <span className="step">4</span>
+          <h2>Options</h2>
+        </div>
         <label className="check">
           <input type="checkbox" checked={softTimer} onChange={(e) => setSoftTimer(e.target.checked)} />
-          <span>
-            <strong>Show a timer</strong>
-            <span className="small muted"> · shows how long you've been answering; it never cuts you off</span>
+          <span className="check-text">
+            <span className="field-label">Show a timer</span>
+            <span className="small muted">Shows how long you've been answering. It never cuts you off.</span>
           </span>
         </label>
         <label className="check">
@@ -169,31 +200,100 @@ export function Setup() {
             checked={disablePaste}
             onChange={(e) => setDisablePaste(e.target.checked)}
           />
-          <span>
-            <strong>Type every answer</strong>
-            <span className="small muted"> · pasting is turned off, like a real conversation</span>
+          <span className="check-text">
+            <span className="field-label">Type every answer</span>
+            <span className="small muted">Pasting is turned off, like a real conversation.</span>
           </span>
         </label>
       </section>
 
-      {error && (
-        <p className="banner error" role="alert">
-          {error}
-        </p>
-      )}
+      </div>
 
-      <div className="actions">
-        <button className="button primary big" disabled={starting || uploading > 0}>
+      <aside className="summary card" aria-label="Your interview">
+        <h3>Your interview</h3>
+        <dl className="summary-list">
+          <div>
+            <dt>Level</dt>
+            <dd>{levelLabel(level)}</dd>
+          </div>
+          <div>
+            <dt>Topic</dt>
+            <dd>
+              {topic.trim() || <span className="muted">Not chosen yet</span>}
+              {shownCheck && (
+                <span className={`state ${shownCheck.tuned ? 'done' : ''}`}>
+                  {shownCheck.tuned ? 'Tuned' : 'Less tested'}
+                </span>
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>Resume</dt>
+            <dd>{yesNo(resume !== null)}</dd>
+          </div>
+          <div>
+            <dt>Job posting</dt>
+            <dd>{yesNo(job !== null)}</dd>
+          </div>
+          <div>
+            <dt>Questions</dt>
+            <dd>About {questions}, with follow-ups</dd>
+          </div>
+          <div>
+            <dt>Time</dt>
+            <dd>
+              About {questions * 3}–{questions * 4} min
+            </dd>
+          </div>
+          {(softTimer || disablePaste) && (
+            <div>
+              <dt>Options</dt>
+              <dd>{[softTimer && 'Timer', disablePaste && 'Typing only'].filter(Boolean).join(', ')}</dd>
+            </div>
+          )}
+          {health?.llm_configured && (
+            <div>
+              <dt>Model</dt>
+              <dd className="mono">{health.llm_model}</dd>
+            </div>
+          )}
+        </dl>
+
+        {error && (
+          <p className="banner error" role="alert">
+            {error}
+          </p>
+        )}
+        <button className="button primary big wide" disabled={starting || uploading > 0}>
           {starting ? (
             <>
-              <span className="spinner light" /> Preparing your interview…
+              <span className="spinner light" /> Preparing…
             </>
           ) : (
-            'Start interview'
+            <>
+              Start interview <ArrowRight className="icon" aria-hidden="true" />
+            </>
           )}
         </button>
-        {uploading > 0 && <span className="small muted">Waiting for the document…</span>}
+        <p className="small muted">
+          {uploading > 0
+            ? 'Waiting for the document…'
+            : 'The first question is ready in a few seconds. No scores are shown until the end.'}
+        </p>
+      </aside>
       </div>
     </form>
+  )
+}
+
+function yesNo(added: boolean) {
+  return added ? (
+    <span className="hint">
+      <Check className="icon ok-text" aria-hidden="true" /> Added
+    </span>
+  ) : (
+    <span className="hint muted">
+      <Minus className="icon" aria-hidden="true" /> None
+    </span>
   )
 }

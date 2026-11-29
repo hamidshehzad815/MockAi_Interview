@@ -1,3 +1,4 @@
+import { MessagesSquare, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api, ApiError } from '../api'
 import { dateTime, levelLabel, stateLabel } from '../format'
@@ -32,7 +33,7 @@ export function History() {
       <div className="row spread">
         <h1>Your interviews</h1>
         <a className="button primary" href="#/">
-          New interview
+          <Plus className="icon" aria-hidden="true" /> New interview
         </a>
       </div>
       <p className="small muted">Saved only on this computer, in the project's data folder.</p>
@@ -44,9 +45,11 @@ export function History() {
       )}
       {items?.length === 0 && (
         <div className="card center">
-          <p>No interviews yet.</p>
+          <MessagesSquare size={28} className="muted" aria-hidden="true" />
+          <h3>Start your first interview</h3>
+          <p className="small muted">Your interviews and reports will be listed here.</p>
           <a className="button primary" href="#/">
-            Start your first one
+            <Plus className="icon" aria-hidden="true" /> New interview
           </a>
         </div>
       )}
@@ -56,7 +59,7 @@ export function History() {
             const done = item.state === 'report'
             const target = done ? href({ page: 'report', id: item.id }) : href({ page: 'interview', id: item.id })
             return (
-              <li key={item.id} className="card history-item">
+              <li key={item.id} className="history-item">
                 <a href={target} className="history-main">
                   <strong>{item.topic}</strong>
                   <span className="small muted">
@@ -67,8 +70,14 @@ export function History() {
                 <a className="button secondary" href={target}>
                   {done ? 'View report' : 'Continue'}
                 </a>
-                <button type="button" className="button ghost" onClick={() => void remove(item)}>
-                  Delete
+                <button
+                  type="button"
+                  className="button ghost"
+                  aria-label={`Delete the ${item.topic} interview`}
+                  title="Delete"
+                  onClick={() => void remove(item)}
+                >
+                  <Trash2 className="icon" aria-hidden="true" />
                 </button>
               </li>
             )
