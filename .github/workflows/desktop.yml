@@ -1,4 +1,4 @@
-# Builds the desktop apps. Runs when a version tag (v0.1.0, …) is pushed, and by hand
+# Builds the desktop apps. Runs when a version tag (v0.1.1, …) is pushed, and by hand
 # from the Actions tab. On a tag, the installers are attached to a GitHub Release.
 name: Desktop apps
 
@@ -36,7 +36,8 @@ jobs:
       - name: Build the app
         shell: bash
         env:
-          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '0.1.0-dev' }}
+          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          VERSION_SUFFIX: ${{ github.ref_type != 'tag' && '-dev' || '' }}
         run: ./scripts/build_desktop.sh
 
       - uses: actions/upload-artifact@v4

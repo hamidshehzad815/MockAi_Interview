@@ -1,6 +1,7 @@
 # PyInstaller recipe for the desktop app. Build with scripts/build_desktop.sh, or from
 # backend/: uv run --extra desktop pyinstaller --noconfirm packaging/mock_interviewer.spec
 # (build the screens first: npm run build in frontend/).
+import re
 import sys
 from pathlib import Path
 
@@ -11,6 +12,7 @@ REPO = BACKEND.parent
 PACKAGING = BACKEND / "packaging"
 APP_NAME = "Mock Interviewer"
 FRONTEND_DIST = REPO / "frontend" / "dist"
+VERSION = re.search(r'__version__ = "([^"]+)"', (BACKEND / "app" / "__init__.py").read_text())[1]
 
 if not (FRONTEND_DIST / "index.html").is_file():
     raise SystemExit("Build the screens first: cd frontend && npm install && npm run build")
@@ -51,7 +53,7 @@ if sys.platform == "darwin":
         info_plist={
             "CFBundleName": APP_NAME,
             "CFBundleDisplayName": APP_NAME,
-            "CFBundleShortVersionString": "0.1.0",
+            "CFBundleShortVersionString": VERSION,
             "NSHighResolutionCapable": True,
             "LSMinimumSystemVersion": "11.0",
         },

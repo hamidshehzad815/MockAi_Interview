@@ -5,7 +5,10 @@ This is also what the installers start. It:
   (macOS: ~/Library/Application Support/AiMockInterviewer, Windows: %LOCALAPPDATA%),
 - starts the server in the background on a free port, on this computer only,
 - opens the app in its own window (pywebview), or in the browser if no window
-  library is available, and stops the server when the window closes.
+  library is available, and stops the server when the window closes,
+- writes technical logs (never answers or keys) to `desktop.log` in the data folder.
+  A windowed app on Windows has no console at all (`sys.stdout` and `sys.stderr` are
+  None), so anything that writes output must go to that file instead.
 """
 
 import logging
@@ -23,6 +26,8 @@ APP_NAME = "Mock Interviewer"
 APP_FOLDER = "AiMockInterviewer"
 HOST = "127.0.0.1"
 START_TIMEOUT_S = 30.0
+LOG_FILE = "desktop.log"
+MAX_LOG_BYTES = 1_000_000  # then the old log is kept as desktop.log.1
 
 logger = logging.getLogger(__name__)
 
@@ -58,6 +63,35 @@ def prepare_environment(port: int) -> None:
         os.environ.setdefault("MOCK_INTERVIEWER_FRONTEND", str(root / "frontend_dist"))
 
 
+def setup_logging(data_dir: Path) -> Path:
+    """Log to a file in the data folder, and give missing output streams somewhere to go."""
+    data_dir.mkdir(parents=True, exist_ok=True, mode=0o700)  # private, like the interviews
+    path = data_dir / LOG_FILE
+    if path.is_file() and path.stat().st_size > MAX_LOG_BYTES:
+        path.replace(path.with_name(LOG_FILE + ".1"))
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    log = os.fdopen(fd, "a", encoding="utf-8", buffering=1)
+    if sys.stdout is None:
+        sys.stdout = log
+    if sys.stderr is None:
+        sys.stderr = log
+    logging.basicConfig(
+        level=logging.WARNING,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+        handlers=[logging.StreamHandler(log)],
+        force=True,
+    )
+    return path
+
+
+def server_config(app: object, port: int) -> object:
+    """uvicorn settings. `log_config=None`: uvicorn's own log setup checks the console for
+    colors, which crashes when there is no console; its logs go to our file instead."""
+    import uvicorn
+
+    return uvicorn.Config(app, host=HOST, port=port, log_level="warning", log_config=None)
+
+
 def _wait_until_started(server: object, thread: threading.Thread) -> bool:
     deadline = time.monotonic() + START_TIMEOUT_S
     while time.monotonic() < deadline:
@@ -70,19 +104,26 @@ def _wait_until_started(server: object, thread: threading.Thread) -> bool:
 
 
 def main() -> int:
-    logging.basicConfig(level=logging.WARNING)
     port = free_port()
     prepare_environment(port)
+    setup_logging(Path(os.environ["DATA_DIR"]))
+    try:
+        return _run(port)
+    except Exception:
+        logger.exception("the app stopped because of an unexpected error")
+        raise
 
+
+def _run(port: int) -> int:
     import uvicorn  # after the environment is ready: the app reads its settings on import
 
     from app.main import create_app
 
-    server = uvicorn.Server(uvicorn.Config(create_app(), host=HOST, port=port, log_level="warning"))
+    server = uvicorn.Server(server_config(create_app(), port))
     thread = threading.Thread(target=server.run, name="server", daemon=True)
     thread.start()
     if not _wait_until_started(server, thread):
-        print("The app's server could not start.", file=sys.stderr)
+        logger.error("the app's server could not start")
         return 1
 
     url = f"http://{HOST}:{port}/"
