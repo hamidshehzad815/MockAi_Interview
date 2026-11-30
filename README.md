@@ -6,6 +6,19 @@ Pick a level and a topic, answer a realistic interview with follow-up questions,
 
 > **Status: version 1** (text interviews). Voice interviews and a drill mode are planned next.
 
+## Download
+
+**Latest version: 0.1.1** · [All releases](https://github.com/hamidshehzad815/MockAi_Interview/releases)
+
+| System | Download |
+|---|---|
+| macOS, Apple silicon (M1 and newer) | [MockInterviewer-0.1.1-macos-arm64.dmg](https://github.com/hamidshehzad815/MockAi_Interview/releases/download/v0.1.1/MockInterviewer-0.1.1-macos-arm64.dmg) |
+| macOS, Intel | [MockInterviewer-0.1.1-macos-x86_64.dmg](https://github.com/hamidshehzad815/MockAi_Interview/releases/download/v0.1.1/MockInterviewer-0.1.1-macos-x86_64.dmg) |
+| Windows 10 / 11 (64-bit) | [MockInterviewer-0.1.1-windows-x64.zip](https://github.com/hamidshehzad815/MockAi_Interview/releases/download/v0.1.1/MockInterviewer-0.1.1-windows-x64.zip) |
+| Linux | [Run it from the code](#run-from-the-code) |
+
+Not sure which Mac you have? Apple menu → **About This Mac**: "Apple M…" means Apple silicon, "Intel" means Intel. Then follow [Install](#install) below; it takes a minute.
+
 ## What it does
 
 1. **Set up:** choose a level (beginner, intermediate or advanced) and any topic or role. Five common topics are tuned with topic guides: backend developer, frontend developer, data analyst, product manager and general behavioral. Other topics work too and are marked "less tested".
@@ -38,14 +51,13 @@ Pick a level and a topic, answer a realistic interview with follow-up questions,
 
 ## Install
 
-Download the app from the [Releases page](https://github.com/hamidshehzad815/MockAi_Interview/releases), install it, and open it like any other app. You don't need to download the code or install anything else.
+Get the file for your system from [Download](#download), then install it like any other app. You don't need the code or anything else.
 
-| System | Download | Install |
-|---|---|---|
-| **macOS** (Apple silicon) | `MockInterviewer-…-macos-arm64.dmg` | Open the `.dmg` and drag **Mock Interviewer** into Applications |
-| **macOS** (Intel) | `MockInterviewer-…-macos-x86_64.dmg`, when available | Same as above |
-| **Windows** 10 / 11 | `MockInterviewer-…-windows-x64.zip` | Unzip it anywhere and open **Mock Interviewer.exe** |
-| **Linux** | Not packaged yet | Run it from the code (below) |
+| System | Install |
+|---|---|
+| **macOS** | Open the `.dmg` and drag **Mock Interviewer** into Applications |
+| **Windows** 10 / 11 | Unzip the `.zip` anywhere and open **Mock Interviewer.exe** inside the folder |
+| **Linux** | Not packaged yet: [run it from the code](#run-from-the-code) |
 
 **First launch:** the app isn't signed with a paid developer certificate yet, so your system warns you once.
 - macOS: right-click the app → **Open** → **Open**. (Or System Settings → Privacy & Security → **Open Anyway**.)
