@@ -1,7 +1,8 @@
 """The report shown after the interview.
 
 Built from the session (scores + final review) when asked, never saved, so it can be
-rebuilt if the report rules change. Every band comes with quotes from the answers.
+rebuilt if the report rules change. Every number and band comes with quotes from the
+answers and says how many answers it is based on.
 """
 
 from enum import StrEnum
@@ -45,14 +46,22 @@ class Evidence(_Banded):
     reason: NonEmptyStr
 
 
-class DimensionResult(_Banded):
+class DimensionResult(AppModel):
     """One scored dimension over the whole interview."""
 
     dimension: ScoredDimension
     label: NonEmptyStr
-    question_count: int = Field(ge=1)  # how many answers the band is based on
+    score: float = Field(ge=1, le=5)  # average of the question scores, one decimal
+    band: Band  # always the band of `score`
+    question_count: int = Field(ge=1)  # how many answers the score is based on
     limited_evidence: bool  # based on a single answer
     evidence: list[Evidence] = Field(min_length=1, max_length=MAX_EVIDENCE)
+
+    @model_validator(mode="after")
+    def _band_matches_score(self) -> Self:
+        if self.band is not Band.from_average(self.score):
+            raise ValueError("band doesn't match the score")
+        return self
 
 
 class DimensionBand(_Banded):
@@ -69,6 +78,7 @@ class QuestionFeedback(AppModel):
     answer_seconds: float | None = Field(default=None, ge=0)  # main answer + follow-ups
     counts_toward_bands: bool  # False for the warm-up
     scored: bool
+    score: Score | None = None  # average of `bands`, as a whole number; None if not scored
     bands: list[DimensionBand] = Field(default_factory=list)
     strengths: list[NonEmptyStr] = Field(default_factory=list)
     gaps: list[NonEmptyStr] = Field(default_factory=list)
@@ -101,6 +111,9 @@ class Report(AppModel):
     created_at: UtcDatetime  # when the interview started
     planned: int = Field(ge=0)  # questions in the outline
     answered: int = Field(ge=0)
+    # Average of the dimension scores ÷ 5 × 100; None if no dimension could be scored.
+    overall_score: int | None = Field(default=None, ge=20, le=100)
+    overall_answers: int = Field(default=0, ge=0)  # how many answers it is based on
     review_available: bool
     summary: NonEmptyStr | None = None
     dimensions: list[DimensionResult] = Field(default_factory=list)

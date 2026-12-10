@@ -125,11 +125,23 @@ def test_whole_interview_through_the_api(client: TestClient, llm: ScriptedLLM) -
     )
     assert markdown.text.startswith("# Interview report: backend developer (intermediate)")
 
+    assert report["overall_score"] == 60  # every answer got 3 / 5
+    assert report["overall_answers"] == 6
+
     [summary] = client.get("/api/interviews").json()
+    assert summary["overall_score"] == 60
     assert summary["id"] == interview_id and summary["state"] == "report"
 
     late = client.post(f"/api/interviews/{interview_id}/answer", json={"text": "too late"})
     assert late.status_code == 409
+
+
+def test_history_hides_scores_until_the_report_is_ready(client: TestClient) -> None:
+    url = f"/api/interviews/{start(client)['id']}"
+    for text in ("I build APIs.", "A hash map uses buckets."):
+        client.post(f"{url}/answer", json={"text": text})
+    [item] = client.get("/api/interviews").json()  # already scored quietly
+    assert item["overall_score"] is None
 
 
 def test_ending_early(client: TestClient) -> None:

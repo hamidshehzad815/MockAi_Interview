@@ -25,7 +25,7 @@ from app.models import (
     Speaker,
 )
 from app.reports import build_report, render_markdown
-from app.storage import SessionSummary
+from app.storage import SessionSummary, summarize
 from app.topics import find_topic
 
 router = APIRouter(prefix="/interviews")
@@ -64,6 +64,10 @@ class InterviewView(BaseModel):
     report_ready: bool
     review_available: bool
     created_at: datetime
+
+
+class HistoryItem(SessionSummary):
+    overall_score: int | None = None  # out of 100; only once the interview is finished
 
 
 class AnswerIn(BaseModel):
@@ -109,6 +113,12 @@ def view(session: Session) -> InterviewView:
     )
 
 
+def _history_item(session: Session) -> HistoryItem:
+    # Scores stay hidden until the report is ready, also for paused interviews.
+    score = build_report(session).overall_score if session.state is S.REPORT else None
+    return HistoryItem(**summarize(session).model_dump(), overall_score=score)
+
+
 def _session(services: Services, session_id: str) -> Session:
     engine = services.running(session_id)
     return engine.session if engine else services.store.load(session_id)
@@ -118,8 +128,8 @@ def _session(services: Services, session_id: str) -> Session:
 
 
 @router.get("")
-def list_interviews(services: ServicesDep) -> list[SessionSummary]:
-    return services.store.list_sessions()
+def list_interviews(services: ServicesDep) -> list[HistoryItem]:
+    return [_history_item(s) for s in services.store.load_all()]
 
 
 @router.get("/{session_id}")

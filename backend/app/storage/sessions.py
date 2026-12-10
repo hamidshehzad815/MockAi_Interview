@@ -44,6 +44,17 @@ class SessionSummary(AppModel):
     updated_at: datetime
 
 
+def summarize(session: Session) -> SessionSummary:
+    return SessionSummary(
+        id=session.id,
+        topic=session.setup.topic,
+        level=session.setup.level,
+        state=session.state,
+        created_at=session.created_at,
+        updated_at=session.updated_at,
+    )
+
+
 class SessionStore:
     def __init__(self, data_dir: Path) -> None:
         # Nothing is created until the first save.
@@ -109,18 +120,7 @@ class SessionStore:
 
     def list_sessions(self) -> list[SessionSummary]:
         """All readable sessions, newest first. Broken files are skipped (and logged by id)."""
-        summaries = [
-            SessionSummary(
-                id=s.id,
-                topic=s.setup.topic,
-                level=s.setup.level,
-                state=s.state,
-                created_at=s.created_at,
-                updated_at=s.updated_at,
-            )
-            for s in self._load_all()
-        ]
-        return sorted(summaries, key=lambda s: s.updated_at, reverse=True)
+        return [summarize(s) for s in self.load_all()]
 
     def past_questions(self, topic: str, level: Level | str) -> list[str]:
         """Questions already asked on this topic (any capitalisation) and level, newest first.
@@ -131,10 +131,9 @@ class SessionStore:
         wanted_level = Level(level)
         sessions = [
             s
-            for s in self._load_all()
+            for s in self.load_all()
             if s.setup.topic.casefold() == wanted_topic and s.setup.level is wanted_level
         ]
-        sessions.sort(key=lambda s: s.updated_at, reverse=True)
         seen: dict[str, None] = {}  # keeps order, drops repeats
         for session in sessions:
             for thread in session.threads:
@@ -153,14 +152,15 @@ class SessionStore:
             return []
         return [p.stem for p in self._dir.glob("*.json") if SESSION_ID.fullmatch(p.stem)]
 
-    def _load_all(self) -> list[Session]:
+    def load_all(self) -> list[Session]:
+        """All readable sessions, newest first."""
         sessions = []
         for session_id in self._ids_on_disk():
             try:
                 sessions.append(self.load(session_id))
             except StorageError as exc:
                 logger.warning("skipped session=%s reason=%s", session_id, type(exc).__name__)
-        return sessions
+        return sorted(sessions, key=lambda s: s.updated_at, reverse=True)
 
     def _ensure_dirs(self) -> None:
         for folder in (self._data_dir, self._dir):

@@ -1029,6 +1029,38 @@ kbd {
   gap: 1rem;
   flex-wrap: wrap;
 }
+.overall {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.9rem 1.5rem;
+  align-items: center;
+}
+.overall-number strong {
+  font-size: 2.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.overall-bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--gray-200);
+  overflow: hidden;
+}
+.overall-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--text);
+}
+.score {
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .summary-card .lead {
   max-width: 70ch;
 }
@@ -1119,7 +1151,7 @@ kbd {
 }
 .skill summary {
   display: grid;
-  grid-template-columns: minmax(10rem, 1.2fr) auto 7.5rem minmax(6rem, 0.8fr) auto;
+  grid-template-columns: minmax(10rem, 1.2fr) auto 3.75rem 7.5rem minmax(6rem, 0.8fr) auto;
   gap: 1rem;
   align-items: center;
   padding: 0.9rem 1.25rem;
@@ -1277,7 +1309,8 @@ blockquote.better {
 }
 .q-bands {
   display: flex;
-  gap: 0.3rem;
+  align-items: center;
+  gap: 0.4rem;
   flex-wrap: wrap;
   justify-content: flex-end;
 }
@@ -1369,6 +1402,10 @@ blockquote.better {
   }
   .skill-basis {
     display: none;
+  }
+  .question-card summary .chevron {
+    grid-column: 3;
+    grid-row: 1;
   }
   .q-bands {
     grid-column: 2 / 4;

@@ -11,7 +11,7 @@ These are not up for debate in a pull request; open an issue if you think one sh
 3. **Personal details are removed** from documents before any text is sent to a model.
 4. **Rubric first.** A question's rubric and key points are written together with the question, before any answer exists, and scoring always uses them.
 5. **Scoring stays standalone:** it can score one question on its own and doesn't depend on how the answer was entered (text now, voice later).
-6. **Honest scoring:** bands with quoted evidence, no false precision. Never score confidence, integrity, appearance or other personal traits.
+6. **Honest scoring:** every score and band comes with quoted evidence and says how many answers it is based on. Never score confidence, integrity, appearance or other personal traits.
 
 ## Set up
 

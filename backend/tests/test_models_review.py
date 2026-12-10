@@ -99,6 +99,13 @@ def test_dimension_result_needs_evidence_and_a_scored_dimension() -> None:
         "evidence": [evidence()],
     }
     assert DimensionResult(**data).band is Band.SOLID
-    for bad in ({"evidence": []}, {"dimension": "integrity"}, {"question_count": 0}):
+    assert DimensionResult(**{**data, "score": 3.4}).band is Band.SOLID
+    for bad in (
+        {"evidence": []},
+        {"dimension": "integrity"},
+        {"question_count": 0},
+        {"score": 3.5},  # that would be "strong"
+        {"score": 5.1},
+    ):
         with pytest.raises(ValidationError):
             DimensionResult(**{**data, **bad})

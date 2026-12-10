@@ -3,7 +3,7 @@ import type { Band } from '../types'
 
 const ORDER: Band[] = ['weak', 'needs_work', 'solid', 'strong', 'excellent']
 
-/** Five steps, filled up to the band: readable at a glance, without numbers. */
+/** Five steps, filled up to the band: readable at a glance, next to the number. */
 export function Meter({ band }: { band: Band }) {
   const filled = ORDER.indexOf(band) + 1
   return (

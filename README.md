@@ -2,9 +2,9 @@
 
 An open-source, **local-first** AI mock interviewer that helps anyone practise interviews and improve, for free.
 
-Pick a level and a topic, answer a realistic interview with follow-up questions, and get an honest report: a band for each skill, **quotes from your own answers** as evidence, and what to work on next.
+Pick a level and a topic, answer a realistic interview with follow-up questions, and get an honest report: a score for each skill, **quotes from your own answers** as evidence, and what to work on next.
 
-> **Status: version 1** (text interviews). Voice interviews and a drill mode are planned next.
+> **Status:** version 1 (text interviews) is released. Version 2 is being built: number scores are in the code and will be in the next download (0.2.0), then drill mode and progress tracking. Voice interviews come after that.
 
 ## Download
 
@@ -26,7 +26,7 @@ Not sure which Mac you have? Apple menu → **About This Mac**: "Apple M…" mea
 3. **The interview:** a warm-up, then questions about the topic, your own experience and past situations. Up to two follow-ups per question when something important is missing. The difficulty adjusts to your answers. At the end you can ask your own questions. Optional: a timer, and "type every answer" (no pasting).
 4. **The report:**
    - a short summary and the **top 3 things to work on**;
-   - a band (Weak, Needs work, Solid, Strong, Excellent) for each skill, each with **quotes from your answers**;
+   - an **overall score out of 100**, and a score out of 5 with a band (Weak, Needs work, Solid, Strong, Excellent) for each skill, each with **quotes from your answers**;
    - your level in each area of the topic, compared with the level you chose;
    - patterns across answers, and anything that didn't fit together;
    - for every question: what was good, what was missing, what you only said after being asked, and a stronger answer;
@@ -37,7 +37,8 @@ Not sure which Mac you have? Apple menu → **About This Mac**: "Apple M…" mea
 - Every question is written **together with its rubric and key points, before you answer**. Your answer is judged against that rubric, for the level you chose.
 - Every score must be backed by a **quote that really appears in your answer**; the app checks this.
 - A top score needs the key points **without** a follow-up. If you only got there after being asked, the score is capped and the report says so.
-- Bands, not percentages: no false precision. Confidence and integrity are **never scored**; you only get tips, and contradictions are pointed out without a score.
+- A skill's score is the average of its question scores (the warm-up isn't counted). The overall score is the average of your skill scores, out of 100. Every score says how many answers it's based on: the fewer answers, the less it means.
+- Confidence and integrity are **never scored**; you only get tips, and contradictions are pointed out without a score.
 - This is a practice tool, not a hiring test.
 
 ## Privacy
@@ -163,8 +164,11 @@ scripts/                     start.sh (run from the code), build_desktop.sh (bui
 
 ## Roadmap
 
-- **Voice:** answer by speaking, with local speech-to-text and voices.
-- **Drill mode:** practise single questions and get instant feedback.
+- **Version 2 (in progress):**
+  - number scores in the report and history (done, in the next download);
+  - **drill mode:** practise single questions, get instant feedback and retry;
+  - **progress tracking:** see how your scores change over time.
+- **Version 3, voice:** answer by speaking, with local speech-to-text and voices.
 - More tuned topics, and a larger set of answers scored by people to keep the scorer honest.
 
 ## Contributing

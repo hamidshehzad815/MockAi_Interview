@@ -24,6 +24,12 @@ def render_markdown(report: Report) -> str:
     if notes:
         out.append("")
 
+    if report.overall_score is not None:
+        out += [
+            f"**Overall score: {report.overall_score} / 100** "
+            f"({_based_on(report.overall_answers)})",
+            "",
+        ]
     if report.summary:
         out += ["## Summary", "", report.summary, ""]
     if report.top_three:
@@ -34,12 +40,12 @@ def render_markdown(report: Report) -> str:
     if report.dimensions:
         out += ["## How you did", ""]
         for d in report.dimensions:
-            basis = f"based on {d.question_count} answer{'s' if d.question_count > 1 else ''}"
+            basis = _based_on(d.question_count)
             if d.limited_evidence:
                 basis += ", limited evidence"
-            out += [f"### {d.label}: {d.band.label}", "", f"_{basis}_", ""]
+            out += [f"### {d.label}: {d.score:.1f} / 5 ({d.band.label})", "", f"_{basis}_", ""]
             for e in d.evidence:
-                out.append(f"- **{e.band.label}** on: {e.question}")
+                out.append(f"- **{e.score} / 5 ({e.band.label})** on: {e.question}")
                 out += [f"  > {q}" for q in e.quotes]
                 out.append(f"  {e.reason}")
             out.append("")
@@ -74,12 +80,13 @@ def render_markdown(report: Report) -> str:
             if q.answer_seconds is not None:
                 facts.append(_duration(q.answer_seconds))
             if not q.counts_toward_bands:
-                facts.append("not counted in the bands")
+                facts.append("not counted in the scores")
             out += [f"_{' · '.join(facts)}_", ""]
             if not q.scored:
                 out += ["This answer couldn't be scored.", ""]
                 continue
-            out.append(" · ".join(f"{b.label}: **{b.band.label}**" for b in q.bands))
+            out += [f"**Score: {q.score} / 5**", ""]
+            out.append(" · ".join(f"{b.label}: {b.score} / 5 ({b.band.label})" for b in q.bands))
             out.append("")
             out += _list("What was good", q.strengths)
             out += _list("What was missing", q.gaps)
@@ -100,6 +107,10 @@ def _list(title: str, items: list[str], heading: str = "") -> list[str]:
         return []
     head = f"{heading} {title}" if heading else f"**{title}:**"
     return [head, "", *(f"- {i}" for i in items), ""]
+
+
+def _based_on(answers: int) -> str:
+    return f"based on {answers} answer{'' if answers == 1 else 's'}"
 
 
 def _duration(seconds: float) -> str:

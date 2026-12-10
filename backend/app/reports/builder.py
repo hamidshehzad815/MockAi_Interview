@@ -1,16 +1,19 @@
 """Build the report from a session: plain code, no LLM, so it's free and always the same.
 
-- Band per dimension = the median of that dimension's scores across questions, with .5
-  rounding down (honest, no false precision). Every question counts the same.
-- The warm-up isn't counted in the dimension bands (it's an easy opener), but it still
-  gets its own feedback.
+- Number per dimension = the average of that dimension's scores across questions, with
+  one decimal. Every question counts the same. The band is the band of that number.
+- Overall score = the average of the dimension numbers ÷ 5 × 100 (3.6 / 5 ↔ 72).
+- Number per question = the average of its dimension scores as a whole number; a half
+  goes down, so a question never looks better than its parts.
+- Each step uses the numbers as shown, so everything can be checked by hand.
+- The warm-up isn't counted in the dimensions or the overall score (it's an easy
+  opener), but it still gets its own feedback.
 - If the final review is missing, the report is built from the scores alone and the
   top 3 come from the weakest dimensions and the most frequent gaps.
 """
 
-import math
-import statistics
 from collections import Counter
+from decimal import ROUND_HALF_DOWN, ROUND_HALF_UP, Decimal
 
 from app.interview.outline import WARM_UP
 from app.models import (
@@ -63,6 +66,8 @@ def build_report(session: Session) -> Report:
         created_at=session.created_at,
         planned=planned,
         answered=len(threads),
+        overall_score=overall_score(dimensions),
+        overall_answers=sum(1 for t in threads if _counted(session, t) is not None),
         review_available=review is not None,
         summary=review.summary if review else None,
         dimensions=dimensions,
@@ -78,9 +83,33 @@ def build_report(session: Session) -> Report:
     )
 
 
-def combined_score(scores: list[int]) -> int:
-    """The median, with .5 rounding down."""
-    return math.floor(statistics.median(scores))
+# --- numbers -------------------------------------------------------------------------
+# Decimal, because round() and floats would turn 3.25 into 3.2.
+
+
+def dimension_score(scores: list[int]) -> float:
+    """The average with one decimal (a half goes up): 3 and 4 → 3.5."""
+    average = Decimal(sum(scores)) / len(scores)
+    return float(average.quantize(Decimal("0.1"), ROUND_HALF_UP))
+
+
+def question_score(scores: list[int]) -> int:
+    """The average as a whole number (a half goes down): 4 and 5 → 4."""
+    average = Decimal(sum(scores)) / len(scores)
+    return int(average.quantize(Decimal("1"), ROUND_HALF_DOWN))
+
+
+def overall_score(dimensions: list[DimensionResult]) -> int | None:
+    """The average of the dimension numbers, out of 100."""
+    if not dimensions:
+        return None
+    average = sum(Decimal(str(d.score)) for d in dimensions) / len(dimensions)
+    return int((average * 20).quantize(Decimal("1"), ROUND_HALF_UP))
+
+
+def _counted(session: Session, thread: QuestionThread) -> ThreadScore | None:
+    """The thread's score if it counts toward the dimensions (not the warm-up)."""
+    return None if thread.question.section == WARM_UP else session.score_for(thread.id)
 
 
 # --- dimensions --------------------------------------------------------------------
@@ -91,21 +120,21 @@ def _dimensions(session: Session, threads: list[QuestionThread]) -> list[Dimensi
     for dimension in DIMENSION_ORDER:
         entries: list[tuple[QuestionThread, DimensionScore]] = []
         for thread in threads:
-            score = session.score_for(thread.id)
-            if score is None or thread.question.section == WARM_UP:
+            score = _counted(session, thread)
+            if score is None:
                 continue
             item = score.score_for(dimension)
             if item is not None:
                 entries.append((thread, item))
         if not entries:
             continue
-        combined = combined_score([item.score for _, item in entries])
+        number = dimension_score([item.score for _, item in entries])
         results.append(
             DimensionResult(
                 dimension=dimension,
                 label=DIMENSION_LABELS[dimension],
-                score=combined,
-                band=Band.from_score(combined),
+                score=number,
+                band=Band.from_average(number),
                 question_count=len(entries),
                 limited_evidence=len(entries) == 1,
                 evidence=_evidence(entries),
@@ -164,6 +193,7 @@ def _feedback(thread: QuestionThread, score: ThreadScore | None) -> QuestionFeed
     return QuestionFeedback(
         **base,
         scored=True,
+        score=question_score([d.score for d in score.dimension_scores]),
         bands=[
             DimensionBand(
                 dimension=d.dimension,
@@ -256,7 +286,7 @@ def fallback_top_three(
 ) -> list[str]:
     """Without the review: the weakest dimensions first, then the most frequent gaps."""
     items: list[str] = []
-    for result in sorted((d for d in dimensions if d.score <= 3), key=lambda d: d.score):
+    for result in sorted((d for d in dimensions if d.score < 3.5), key=lambda d: d.score):
         weakest = session.score_for(result.evidence[0].thread_id)
         gap = weakest.gaps[0] if weakest and weakest.gaps else None
         items.append(f"{result.label}: {gap}" if gap else f"Work on {result.label.lower()}.")

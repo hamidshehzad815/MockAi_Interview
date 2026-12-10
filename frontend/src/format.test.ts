@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError, errorMessage } from './api'
-import { clock, duration, expectedQuestions, redactionSummary, sectionLabel, splitList } from './format'
+import {
+  answerCount,
+  clock,
+  duration,
+  expectedQuestions,
+  redactionSummary,
+  sectionLabel,
+  skillScore,
+  splitList,
+} from './format'
 import { href, parseRoute } from './router'
 
 describe('format', () => {
@@ -18,6 +27,13 @@ describe('format', () => {
     expect(redactionSummary({ name: 1, email: 2, link: 3 })).toBe(
       'Removed 1 name, 2 email addresses and 3 links',
     )
+  })
+
+  it('shows skill numbers with one decimal', () => {
+    expect(skillScore(3)).toBe('3.0 / 5')
+    expect(skillScore(3.6)).toBe('3.6 / 5')
+    expect(answerCount(1)).toBe('1 answer')
+    expect(answerCount(3)).toBe('3 answers')
   })
 
   it('splits comma lists without blanks or repeats', () => {

@@ -125,6 +125,16 @@ class Band(StrEnum):
             raise ValueError(f"score must be 1–5, got {score}")
         return list(cls)[score - 1]
 
+    @classmethod
+    def from_average(cls, number: float) -> "Band":
+        """The band of an average (1.0–5.0): the nearest whole score, .5 going up.
+
+        Below 1.5 weak, below 2.5 needs work, below 3.5 solid, below 4.5 strong, else excellent.
+        """
+        if not 1 <= number <= 5:
+            raise ValueError(f"score must be 1–5, got {number}")
+        return list(cls)[int(number + 0.5) - 1]
+
     @property
     def label(self) -> str:
         return self.value.replace("_", " ").capitalize()

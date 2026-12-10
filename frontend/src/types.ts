@@ -133,6 +133,7 @@ export interface SessionSummary {
   state: SessionState
   created_at: string
   updated_at: string
+  overall_score: number | null // out of 100; null until the report is ready
 }
 
 export interface Evidence {
@@ -170,6 +171,7 @@ export interface QuestionFeedback {
   answer_seconds: number | null
   counts_toward_bands: boolean
   scored: boolean
+  score: number | null // 1–5
   bands: DimensionBand[]
   strengths: string[]
   gaps: string[]
@@ -209,6 +211,8 @@ export interface Report {
   created_at: string
   planned: number
   answered: number
+  overall_score: number | null // out of 100
+  overall_answers: number
   review_available: boolean
   summary: string | null
   dimensions: DimensionResult[]

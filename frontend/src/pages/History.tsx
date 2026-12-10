@@ -66,6 +66,11 @@ export function History() {
                     {levelLabel(item.level)} · {dateTime(item.created_at)}
                   </span>
                 </a>
+                {item.overall_score !== null && (
+                  <span className="score" aria-label={`Overall score ${item.overall_score} out of 100`}>
+                    {item.overall_score} <span className="muted">/ 100</span>
+                  </span>
+                )}
                 <span className={`state ${done ? 'done' : ''}`}>{stateLabel(item.state)}</span>
                 <a className="button secondary" href={target}>
                   {done ? 'View report' : 'Continue'}

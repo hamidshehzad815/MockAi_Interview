@@ -7,7 +7,7 @@ from app.storage.errors import (
     SessionUnreadable,
     StorageError,
 )
-from app.storage.sessions import SessionStore, SessionSummary
+from app.storage.sessions import SessionStore, SessionSummary, summarize
 
 __all__ = [
     "InvalidSessionId",
@@ -17,6 +17,7 @@ __all__ = [
     "SessionUnreadable",
     "StorageError",
     "get_session_store",
+    "summarize",
 ]
 
 

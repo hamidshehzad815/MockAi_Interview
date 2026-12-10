@@ -23,7 +23,7 @@ from app.models import (
     ThreadScore,
 )
 from app.reports import build_report, render_markdown
-from app.reports.builder import combined_score, prompted_note
+from app.reports.builder import dimension_score, prompted_note, question_score
 
 WARM = question_data(
     id="qw", text="Tell me about yourself.", section="warm-up", difficulty=1,
@@ -131,11 +131,55 @@ def review(**overrides: Any) -> FinalReview:
 
 
 @pytest.mark.parametrize(
-    ("scores", "combined"),
-    [([3], 3), ([3, 4], 3), ([2, 4], 3), ([4, 5], 4), ([2, 3, 5], 3), ([1, 5, 5, 5], 5)],
+    ("scores", "number", "band"),
+    [
+        ([3], 3.0, "solid"),
+        ([3, 4], 3.5, "strong"),
+        ([3, 3, 4], 3.3, "solid"),
+        ([1, 1, 2], 1.3, "weak"),
+        ([1, 2], 1.5, "needs_work"),
+        ([4, 5], 4.5, "excellent"),
+        ([3, 3, 3, 4], 3.3, "solid"),  # 3.25: round() would give 3.2
+    ],
 )
-def test_median_with_half_rounding_down(scores: list[int], combined: int) -> None:
-    assert combined_score(scores) == combined
+def test_dimension_number_is_the_average_and_the_band_follows(
+    scores: list[int], number: float, band: str
+) -> None:
+    assert dimension_score(scores) == number
+    assert Band.from_average(number) is Band(band)
+
+
+def test_every_possible_number_has_the_nearest_band() -> None:
+    for tenths in range(10, 51):
+        expected = 1 + sum(tenths >= limit for limit in (15, 25, 35, 45))
+        assert Band.from_average(tenths / 10) is Band.from_score(expected), tenths
+    for bad in (0.9, 5.1):
+        with pytest.raises(ValueError):
+            Band.from_average(bad)
+
+
+@pytest.mark.parametrize(
+    ("scores", "number"), [([4], 4), ([4, 5], 4), ([2, 3], 2), ([3, 4, 4], 4), ([3, 3, 4], 3)]
+)
+def test_question_number_never_looks_better_than_its_parts(scores: list[int], number: int) -> None:
+    assert question_score(scores) == number
+
+
+def test_overall_score_is_the_average_of_the_shown_numbers() -> None:
+    report = build_report(session())
+    assert [d.score for d in report.dimensions] == [3.0, 3.3]
+    assert report.overall_score == 63  # (3.0 + 3.3) / 2 = 3.15, × 20
+    assert report.overall_answers == 3  # the warm-up isn't counted
+    assert [q.score for q in report.questions] == [4, 4, 2, 3]
+
+
+def test_no_overall_score_without_counted_answers() -> None:
+    s = session()
+    s.scores = [x for x in s.scores if x.thread_id == "tw"]
+    report = build_report(s)
+    assert report.overall_score is None and report.overall_answers == 0
+    assert "Overall score" not in render_markdown(report)
+    assert [q.score for q in report.questions] == [4, None, None, None]
 
 
 def test_dimension_bands_leave_out_the_warm_up() -> None:
@@ -148,7 +192,7 @@ def test_dimension_bands_leave_out_the_warm_up() -> None:
     assert knowledge.label == "Topic knowledge"
     assert not knowledge.limited_evidence
     # communication: 4, 3, 3 (the warm-up's 5 isn't counted)
-    assert by_dim["communication"].score == 3
+    assert by_dim["communication"].score == 3.3
 
 
 def test_evidence_shows_the_lowest_and_highest_answer_first() -> None:
@@ -278,16 +322,18 @@ def test_markdown_has_every_part() -> None:
         "# Interview report: python developer (intermediate)",
         "## Summary\n\nGood basics; add examples.",
         "## Top 3 things to work on\n\n1. Give examples.",
-        "### Topic knowledge: Solid",
+        "**Overall score: 63 / 100** (based on 3 answers)",
+        "### Topic knowledge: 3.0 / 5 (Solid)",
+        "### Communication: 3.3 / 5 (Solid)",
         "_based on 3 answers_",
-        "- **Needs work** on: Core question 2?\n  > I am not sure, maybe a set?",
+        "- **2 / 5 (Needs work)** on: Core question 2?\n  > I am not sure, maybe a set?",
         "- **Dicts:** advanced (above your chosen level). deep",
         'You said "likes Python", but another answer says "maybe a set".',
         "- No examples. (2 answers)",
         "### 2. Core question 1?",
         "_core skills · difficulty 2 · 1 follow-up · 42 s_",
-        "_warm-up · difficulty 1 · 30 s · not counted in the bands_",
-        "Topic knowledge: **Strong** · Communication: **Strong**",
+        "_warm-up · difficulty 1 · 30 s · not counted in the scores_",
+        "**Score: 4 / 5**\n\nTopic knowledge: 4 / 5 (Strong) · Communication: 4 / 5 (Strong)",
         "**Key points not covered:**\n\n- Lists are mutable, tuples are immutable",
         "> Better answer for t3.",
         "## Confidence tips",

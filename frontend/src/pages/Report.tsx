@@ -2,7 +2,7 @@ import { ChevronDown, Download, Plus, RefreshCw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api, ApiError } from '../api'
 import { Meter } from '../components/Meter'
-import { BAND_LABEL, dateTime, duration, levelLabel } from '../format'
+import { answerCount, BAND_LABEL, dateTime, duration, levelLabel, skillScore } from '../format'
 import type { Band, QuestionFeedback, Report } from '../types'
 
 function BandPill({ band }: { band: Band }) {
@@ -29,13 +29,14 @@ function QuestionCard({ q, n }: { q: QuestionFeedback; n: number }) {
   const facts = [q.section, `difficulty ${q.difficulty}`]
   if (q.follow_up_count) facts.push(`${q.follow_up_count} follow-up${q.follow_up_count > 1 ? 's' : ''}`)
   if (q.answer_seconds !== null) facts.push(duration(q.answer_seconds))
-  if (!q.counts_toward_bands) facts.push('not counted in the bands')
+  if (!q.counts_toward_bands) facts.push('not counted in the scores')
   return (
     <details className="question-card">
       <summary>
         <span className="q-number">{n}</span>
         <span className="q-text">{q.question}</span>
         <span className="q-bands">
+          {q.score !== null && <span className="score">{q.score} / 5</span>}
           {q.bands.map((b) => (
             <BandPill key={b.dimension} band={b.band} />
           ))}
@@ -52,7 +53,7 @@ function QuestionCard({ q, n }: { q: QuestionFeedback; n: number }) {
               {q.bands.map((b, i) => (
                 <span key={b.dimension}>
                   {i > 0 && ' · '}
-                  {b.label}: <strong>{BAND_LABEL[b.band]}</strong>
+                  {b.label}: <strong className="score">{b.score} / 5</strong> ({BAND_LABEL[b.band]})
                 </span>
               ))}
             </p>
@@ -169,6 +170,24 @@ export function ReportPage({ id }: { id: string }) {
         </div>
       )}
 
+      {report.overall_score !== null && (
+        <section className="card overall">
+          <div>
+            <h2>Overall score</h2>
+            <p className="small muted">
+              The average of your skill scores below, judged for the{' '}
+              {levelLabel(report.level).toLowerCase()} level. Based on {answerCount(report.overall_answers)}.
+            </p>
+          </div>
+          <p className="overall-number">
+            <strong>{report.overall_score}</strong> <span className="muted">/ 100</span>
+          </p>
+          <div className="overall-bar" aria-hidden="true">
+            <i style={{ width: `${report.overall_score}%` }} />
+          </div>
+        </section>
+      )}
+
       {(report.summary || report.top_three.length > 0) && (
         <section className="card stack summary-card">
           {report.summary && (
@@ -194,8 +213,8 @@ export function ReportPage({ id }: { id: string }) {
         <section className="stack">
           <h2>How you did</h2>
           <p className="small muted">
-            Bands, not percentages. Each one is backed by quotes from your answers and judged for
-            the {levelLabel(report.level).toLowerCase()} level.
+            Each score is the average over your answers (the warm-up isn't counted), backed by
+            quotes from them.
           </p>
           <div className="skills card">
             {report.dimensions.map((d) => (
@@ -203,9 +222,10 @@ export function ReportPage({ id }: { id: string }) {
                 <summary>
                   <span className="skill-name">{d.label}</span>
                   <Meter band={d.band} />
+                  <span className="score">{skillScore(d.score)}</span>
                   <BandPill band={d.band} />
                   <span className="skill-basis small muted">
-                    {d.question_count} answer{d.question_count > 1 ? 's' : ''}
+                    {answerCount(d.question_count)}
                     {d.limited_evidence ? ', limited' : ''}
                   </span>
                   <span className="skill-toggle small">
@@ -216,7 +236,8 @@ export function ReportPage({ id }: { id: string }) {
                   {d.evidence.map((e, i) => (
                     <div key={i} className="evidence">
                       <p className="small">
-                        <BandPill band={e.band} /> <span className="muted">on</span> {e.question}
+                        <span className="score">{e.score} / 5</span> <BandPill band={e.band} />{' '}
+                        <span className="muted">on</span> {e.question}
                       </p>
                       {e.quotes.map((quote, j) => (
                         <blockquote key={j}>“{quote}”</blockquote>
