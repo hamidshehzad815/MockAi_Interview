@@ -56,7 +56,7 @@ def build_report(session: Session) -> Report:
     planned = sum(s.question_count for s in session.plan.sections) if session.plan else 0
     review = session.review
     dimensions = _dimensions(session, threads)
-    questions = [_feedback(t, session.score_for(t.id)) for t in threads]
+    questions = [question_feedback(t, session.score_for(t.id)) for t in threads]
     top_three = list(review.top_three) if review and review.top_three else []
     return Report(
         session_id=session.id,
@@ -166,7 +166,7 @@ def _evidence(entries: list[tuple[QuestionThread, DimensionScore]]) -> list[Evid
 # --- questions ---------------------------------------------------------------------
 
 
-def _feedback(thread: QuestionThread, score: ThreadScore | None) -> QuestionFeedback:
+def question_feedback(thread: QuestionThread, score: ThreadScore | None) -> QuestionFeedback:
     question = thread.question
     durations = [a.metadata.duration_seconds for a in thread.answers]
     known = [d for d in durations if d is not None]

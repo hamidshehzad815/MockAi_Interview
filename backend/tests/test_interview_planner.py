@@ -14,6 +14,7 @@ from app.interview.outline import (
     build_outline,
 )
 from app.interview.planner import (
+    MAX_AVOID,
     KeyPointDraft,
     QuestionsDraft,
     RubricDraft,
@@ -196,3 +197,13 @@ def test_avoid_list_and_pool_size_limit() -> None:
     questions = questions_from_draft(draft, CORE_SECTION, avoid=[draft.questions[0].text])
     assert len(questions) == 6
     assert draft.questions[0].text not in [q.text for q in questions]
+
+
+@pytest.mark.anyio
+async def test_avoid_list_keeps_the_newest_questions() -> None:
+    s = setup()
+    llm = ScriptedLLM(QuestionsDraft=questions_draft(1))
+    past = [f"Past question {n}?" for n in range(MAX_AVOID + 10)]  # newest first
+    await generate_section(s, build_outline(s), WARM_UP, llm, avoid=past)
+    assert "Past question 0?" in llm.calls[0].prompt
+    assert f"Past question {MAX_AVOID}?" not in llm.calls[0].prompt

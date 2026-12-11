@@ -17,8 +17,8 @@ from app.storage import (
     SessionStore,
     SessionUnreadable,
     StorageError,
+    json_folder,
 )
-from app.storage import sessions as sessions_module
 
 posix_only = pytest.mark.skipif(sys.platform == "win32", reason="POSIX permissions")
 
@@ -152,7 +152,7 @@ def test_failed_write_keeps_the_previous_version(
     def broken_replace(src: object, dst: object) -> None:
         raise OSError(28, "No space left on device")
 
-    monkeypatch.setattr(sessions_module.os, "replace", broken_replace)
+    monkeypatch.setattr(json_folder.os, "replace", broken_replace)
     session.state = SessionState.REPORT
     with pytest.raises(StorageError, match="No space left"):
         store.save(session)

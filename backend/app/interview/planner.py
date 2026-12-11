@@ -93,14 +93,15 @@ async def generate_section(
 ) -> list[Question]:
     """Write the section's questions and add them to `plan`. Returns the new questions.
 
-    `avoid`: questions asked in earlier sessions (from storage), so they aren't repeated.
+    `avoid`: questions asked in earlier sessions (from storage), newest first, so they
+    aren't repeated.
     """
     section = next((s for s in plan.sections if s.name == section_name), None)
     if section is None:
         raise PlanningError(f"The plan has no section called {section_name!r}")
 
     taken = [q.text for q in plan.questions]
-    avoid_list = [*dict.fromkeys([*avoid, *taken])][-MAX_AVOID:]
+    avoid_list = [*dict.fromkeys([*taken, *avoid])][:MAX_AVOID]
     prompt = load_prompt("generate_questions_input").format(
         level=setup.level.value,
         level_description=LEVEL_DESCRIPTION[setup.level],

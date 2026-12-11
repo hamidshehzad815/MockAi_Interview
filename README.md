@@ -151,11 +151,12 @@ backend/app/
   documents/   PDF/DOCX/text → Markdown, OCR, removing personal details, extraction
   interview/   interview outline, question writing, the interview flow
   scoring/     scoring one question (standalone) and the final review
+  drill/       drill mode: weak questions, new questions, scored attempts
   reports/     the report and its Markdown version
   topics/      topic guides for the tuned topics
   prompts/     every prompt, as a Markdown file
   evals/       the scorer check
-  storage/     one JSON file per interview under data/
+  storage/     one JSON file per interview or drill under data/
 backend/evals/hand_scored/   sample answers with expected scores
 backend/packaging/           desktop app recipe (PyInstaller) and icons
 frontend/src/                the screens
@@ -166,7 +167,7 @@ scripts/                     start.sh (run from the code), build_desktop.sh (bui
 
 - **Version 2 (in progress):**
   - number scores in the report and history (done, in the next download);
-  - **drill mode:** practise single questions, get instant feedback and retry;
+  - **drill mode:** practise single questions, get instant feedback and retry (the server part is done, the screens are next);
   - **progress tracking:** see how your scores change over time.
 - **Version 3, voice:** answer by speaking, with local speech-to-text and voices.
 - More tuned topics, and a larger set of answers scored by people to keep the scorer honest.

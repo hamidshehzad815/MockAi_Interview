@@ -9,7 +9,7 @@ from app.core.config import Settings, get_settings
 from app.core.user_settings import UserSettingsStore, apply_saved
 from app.interview.flow import InterviewEngine
 from app.llm import LLMProvider, get_provider
-from app.storage import SessionStore, get_session_store
+from app.storage import DrillStore, SessionStore, get_session_store
 
 
 class Services:
@@ -28,6 +28,7 @@ class Services:
         self.user_settings = UserSettingsStore(settings.data_dir)
         self.settings = apply_saved(settings, self.user_settings)  # what the app runs with
         self.store = store or get_session_store(settings)
+        self.drills = DrillStore(settings.data_dir)
         self._fixed_llm = llm is not None  # tests pass a fake LLM that must stay
         self.background = background
         self._llm = llm
@@ -47,9 +48,9 @@ class Services:
             self._llm = get_provider(self.settings)
         return self._llm
 
-    def lock(self, session_id: str) -> asyncio.Lock:
-        """One request at a time per interview (no double answers)."""
-        return self._locks.setdefault(session_id, asyncio.Lock())
+    def lock(self, key: str) -> asyncio.Lock:
+        """One request at a time per interview or drill (no double answers)."""
+        return self._locks.setdefault(key, asyncio.Lock())
 
     def keep(self, engine: InterviewEngine) -> None:
         self._engines[engine.session.id] = engine

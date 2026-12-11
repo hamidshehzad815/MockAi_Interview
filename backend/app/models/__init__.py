@@ -12,6 +12,7 @@ from app.models.common import (
     new_id,
     utc_now,
 )
+from app.models.drill import Drill, DrillAttempt, DrillSource
 from app.models.plan import InterviewPlan, PlanSection
 from app.models.profile import (
     CandidateProfile,
@@ -73,6 +74,9 @@ __all__ = [
     "SessionState",
     "ThreadScore",
     "CandidateProfile",
+    "Drill",
+    "DrillAttempt",
+    "DrillSource",
     "Education",
     "ExperienceEntry",
     "JobRequirements",
