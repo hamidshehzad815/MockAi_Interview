@@ -1,13 +1,12 @@
-import { ChevronDown, Download, Plus, RefreshCw } from 'lucide-react'
+import { ChevronDown, Download, Dumbbell, Plus, RefreshCw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api, ApiError } from '../api'
+import { BandPill } from '../components/BandPill'
+import { BulletList } from '../components/BulletList'
 import { Meter } from '../components/Meter'
 import { answerCount, BAND_LABEL, dateTime, duration, levelLabel, skillScore } from '../format'
-import type { Band, QuestionFeedback, Report } from '../types'
-
-function BandPill({ band }: { band: Band }) {
-  return <span className={`band band-${band}`}>{BAND_LABEL[band]}</span>
-}
+import { navigate } from '../router'
+import type { QuestionFeedback, Report } from '../types'
 
 const COMPARED = {
   below: 'below your chosen level',
@@ -15,17 +14,21 @@ const COMPARED = {
   above: 'above your chosen level',
 }
 
-function List({ items }: { items: string[] }) {
-  return (
-    <ul className="list">
-      {items.map((item, i) => (
-        <li key={i}>{item}</li>
-      ))}
-    </ul>
-  )
-}
+function QuestionCard({ q, n, sessionId }: { q: QuestionFeedback; n: number; sessionId: string }) {
+  const [opening, setOpening] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-function QuestionCard({ q, n }: { q: QuestionFeedback; n: number }) {
+  async function practise() {
+    setOpening(true)
+    setError(null)
+    try {
+      navigate({ page: 'drill', id: (await api.drillFromInterview(sessionId, q.thread_id)).id })
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'The question could not be opened.')
+      setOpening(false)
+    }
+  }
+
   const facts = [q.section, `difficulty ${q.difficulty}`]
   if (q.follow_up_count) facts.push(`${q.follow_up_count} follow-up${q.follow_up_count > 1 ? 's' : ''}`)
   if (q.answer_seconds !== null) facts.push(duration(q.answer_seconds))
@@ -60,20 +63,20 @@ function QuestionCard({ q, n }: { q: QuestionFeedback; n: number }) {
             {q.strengths.length > 0 && (
               <div>
                 <h4>What was good</h4>
-                <List items={q.strengths} />
+                <BulletList items={q.strengths} />
               </div>
             )}
             {q.gaps.length > 0 && (
               <div>
                 <h4>What was missing</h4>
-                <List items={q.gaps} />
+                <BulletList items={q.gaps} />
               </div>
             )}
             {q.prompted_note && <p className="notice">{q.prompted_note}</p>}
             {q.missing.length > 0 && (
               <div>
                 <h4>Key points not covered</h4>
-                <List items={q.missing} />
+                <BulletList items={q.missing} />
               </div>
             )}
             {q.better_answer && (
@@ -84,6 +87,18 @@ function QuestionCard({ q, n }: { q: QuestionFeedback; n: number }) {
             )}
           </>
         )}
+        <div className="actions">
+          <button
+            type="button"
+            className="button secondary"
+            disabled={opening}
+            onClick={() => void practise()}
+          >
+            {opening ? <span className="spinner" /> : <Dumbbell className="icon" aria-hidden="true" />}
+            Practice this question
+          </button>
+          {error && <span className="small error-text">{error}</span>}
+        </div>
       </div>
     </details>
   )
@@ -291,7 +306,7 @@ export function ReportPage({ id }: { id: string }) {
       {(report.recurring_gaps.length > 0 || report.communication_habits.length > 0) && (
         <section className="card stack">
           <h2>Patterns across your answers</h2>
-          <List
+          <BulletList
             items={[
               ...report.recurring_gaps.map((g) => `${g.gap} (${g.thread_ids.length} answers)`),
               ...report.communication_habits,
@@ -304,7 +319,7 @@ export function ReportPage({ id }: { id: string }) {
         <section className="stack">
           <h2>Question by question</h2>
           {report.questions.map((q, i) => (
-            <QuestionCard key={q.thread_id} q={q} n={i + 1} />
+            <QuestionCard key={q.thread_id} q={q} n={i + 1} sessionId={id} />
           ))}
         </section>
       )}
@@ -314,7 +329,7 @@ export function ReportPage({ id }: { id: string }) {
           {report.confidence_tips.length > 0 && (
             <>
               <h2>Confidence tips</h2>
-              <List items={report.confidence_tips} />
+              <BulletList items={report.confidence_tips} />
             </>
           )}
           {report.your_questions && (

@@ -255,3 +255,58 @@ export interface SettingsInput {
   gemini_api_key?: string | null // undefined/null: keep, '': remove
   openai_api_key?: string | null
 }
+
+export interface WeakQuestion {
+  session_id: string
+  thread_id: string
+  topic: string
+  level: Level
+  question: string
+  section: string
+  score: number // in the interview, 1–5
+  answered_at: string
+  drill_id: string | null
+  best_score: number | null
+}
+
+export interface SkillFeedback extends DimensionBand {
+  quotes: string[]
+  reason: string
+}
+
+export interface DrillAttempt {
+  id: string
+  at: string
+  answer: string
+  seconds: number | null
+  score: number // 1–5
+  skills: SkillFeedback[]
+  strengths: string[]
+  gaps: string[]
+  missing: string[]
+  better_answer: string
+  confidence_tips: string[]
+}
+
+export interface DrillSummary {
+  id: string
+  topic: string
+  level: Level
+  source: 'interview' | 'new'
+  question: string
+  original_score: number | null // in the interview
+  first_score: number | null
+  latest_score: number | null
+  best_score: number | null
+  attempt_count: number
+  created_at: string
+  updated_at: string
+}
+
+export interface Drill extends DrillSummary {
+  topic_tuned: boolean
+  section: string
+  difficulty: number
+  session_id: string | null // the interview, if it still exists
+  attempts: DrillAttempt[] // oldest first
+}

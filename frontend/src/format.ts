@@ -114,3 +114,27 @@ export function skillScore(score: number): string {
 export function answerCount(n: number): string {
   return `${n} answer${n === 1 ? '' : 's'}`
 }
+
+/** A drill with this score (out of 5) is strong: it leaves the weak questions. */
+export const GOOD_SCORE = 4
+
+/** The band of a whole score: 4 → "strong" */
+export function scoreBand(score: number): Band {
+  const bands = Object.keys(BAND_LABEL) as Band[]
+  return bands[Math.min(5, Math.max(1, Math.round(score))) - 1]
+}
+
+/** How the last try compares with the one before it, or else with the interview. */
+export function scoreChange(original: number | null, tries: number[]): string {
+  const now = tries[tries.length - 1]
+  const before = tries.length > 1 ? tries[tries.length - 2] : original
+  if (before === null) return 'Your first try'
+  const when = tries.length > 1 ? 'on your last try' : 'in the interview'
+  if (now === before) return `Same as ${when}`
+  return `${now > before ? 'Up' : 'Down'} from ${before} ${when}`
+}
+
+/** "1 try", "3 tries" */
+export function tryCount(n: number): string {
+  return n === 1 ? '1 try' : `${n} tries`
+}

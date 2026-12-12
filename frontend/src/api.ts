@@ -2,15 +2,19 @@
 import type {
   AppSettings,
   DocType,
+  Drill,
+  DrillSummary,
   Health,
   InterviewSetup,
   InterviewView,
+  Level,
   PreparedDocument,
   Report,
   SessionSummary,
   SettingsInput,
   Topic,
   TopicCheck,
+  WeakQuestion,
 } from './types'
 
 // The server refuses changing requests without this header, so other websites can't send them.
@@ -92,6 +96,17 @@ export const api = {
   retryReview: (id: string) =>
     request<{ review_available: boolean; report: Report }>('POST', `/interviews/${id}/review`),
   reportMarkdownUrl: (id: string) => `/api/interviews/${id}/report.md`,
+
+  weakQuestions: () => request<WeakQuestion[]>('GET', '/drills/weak-questions'),
+  drills: () => request<DrillSummary[]>('GET', '/drills'),
+  drill: (id: string) => request<Drill>('GET', `/drills/${id}`),
+  drillFromInterview: (sessionId: string, threadId: string) =>
+    request<Drill>('POST', '/drills/from-interview', { session_id: sessionId, thread_id: threadId }),
+  newDrill: (topic: string, level: Level, behavioral: boolean) =>
+    request<Drill>('POST', '/drills/new', { topic, level, behavioral }),
+  drillAnswer: (id: string, text: string, seconds: number | null) =>
+    request<Drill>('POST', `/drills/${id}/attempts`, { text, seconds }),
+  removeDrill: (id: string) => request<void>('DELETE', `/drills/${id}`),
 
   settings: () => request<AppSettings>('GET', '/settings'),
   saveSettings: (input: SettingsInput) => request<AppSettings>('PUT', '/settings', input),

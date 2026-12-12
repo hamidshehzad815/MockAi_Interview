@@ -6,9 +6,12 @@ import {
   duration,
   expectedQuestions,
   redactionSummary,
+  scoreBand,
+  scoreChange,
   sectionLabel,
   skillScore,
   splitList,
+  tryCount,
 } from './format'
 import { href, parseRoute } from './router'
 
@@ -36,6 +39,21 @@ describe('format', () => {
     expect(answerCount(3)).toBe('3 answers')
   })
 
+  it('describes drill scores', () => {
+    expect([1, 2, 3, 4, 5].map(scoreBand)).toEqual([
+      'weak',
+      'needs_work',
+      'solid',
+      'strong',
+      'excellent',
+    ])
+    expect(scoreChange(null, [3])).toBe('Your first try')
+    expect(scoreChange(1, [4])).toBe('Up from 1 in the interview')
+    expect(scoreChange(1, [4, 2])).toBe('Down from 4 on your last try')
+    expect(scoreChange(null, [3, 3])).toBe('Same as on your last try')
+    expect([1, 2].map(tryCount)).toEqual(['1 try', '2 tries'])
+  })
+
   it('splits comma lists without blanks or repeats', () => {
     expect(splitList('Python, fastapi , ,python\nSQL')).toEqual(['Python', 'fastapi', 'SQL'])
   })
@@ -46,6 +64,8 @@ describe('router', () => {
     expect(parseRoute('')).toEqual({ page: 'setup' })
     expect(parseRoute('#/history')).toEqual({ page: 'history' })
     expect(parseRoute('#/settings')).toEqual({ page: 'settings' })
+    expect(parseRoute('#/practice')).toEqual({ page: 'practice' })
+    expect(parseRoute('#/drill/0123456789ab')).toEqual({ page: 'drill', id: '0123456789ab' })
     expect(parseRoute('#/interview/0123456789ab')).toEqual({ page: 'interview', id: '0123456789ab' })
     expect(parseRoute('#/report/0123456789ab')).toEqual({ page: 'report', id: '0123456789ab' })
     expect(parseRoute('#/report/../../x')).toEqual({ page: 'setup' })

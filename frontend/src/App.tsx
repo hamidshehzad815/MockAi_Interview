@@ -2,8 +2,10 @@ import { Lock, Settings as SettingsIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { api } from './api'
 import { Logo } from './components/Logo'
+import { DrillPage } from './pages/DrillPage'
 import { History } from './pages/History'
 import { Interview } from './pages/Interview'
+import { Practice } from './pages/Practice'
 import { ReportPage } from './pages/Report'
 import { SETTINGS_CHANGED, SettingsPage } from './pages/Settings'
 import { Setup } from './pages/Setup'
@@ -15,6 +17,8 @@ export function App() {
   const [health, setHealth] = useState<Health | null>(null)
   const [offline, setOffline] = useState(false)
   const sentToSettings = useRef(false)
+
+  const practising = route.page === 'practice' || route.page === 'drill'
 
   // First start without a model: go straight to Settings (once per launch).
   useEffect(() => {
@@ -53,6 +57,13 @@ export function App() {
               href={href({ page: 'setup' })}
             >
               New interview
+            </a>
+            <a
+              className={practising ? 'active' : ''}
+              aria-current={route.page === 'practice' ? 'page' : undefined}
+              href={href({ page: 'practice' })}
+            >
+              Practice
             </a>
             <a
               className={route.page === 'history' ? 'active' : ''}
@@ -98,6 +109,8 @@ export function App() {
 
       <main className="main">
         {route.page === 'setup' && <Setup />}
+        {route.page === 'practice' && <Practice />}
+        {route.page === 'drill' && <DrillPage key={route.id} id={route.id} />}
         {route.page === 'history' && <History />}
         {route.page === 'settings' && <SettingsPage />}
         {route.page === 'interview' && <Interview key={route.id} id={route.id} />}

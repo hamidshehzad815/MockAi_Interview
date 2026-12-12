@@ -4,7 +4,7 @@ An open-source, **local-first** AI mock interviewer that helps anyone practise i
 
 Pick a level and a topic, answer a realistic interview with follow-up questions, and get an honest report: a score for each skill, **quotes from your own answers** as evidence, and what to work on next.
 
-> **Status:** version 1 (text interviews) is released. Version 2 is being built: number scores are in the code and will be in the next download (0.2.0), then drill mode and progress tracking. Voice interviews come after that.
+> **Status:** version 1 (text interviews) is released. Version 2 is being built: number scores and practice mode are in the code and will be in the next download (0.2.0); progress tracking is next. Voice interviews come after that.
 
 ## Download
 
@@ -32,6 +32,8 @@ Not sure which Mac you have? Apple menu → **About This Mac**: "Apple M…" mea
    - for every question: what was good, what was missing, what you only said after being asked, and a stronger answer;
    - a Markdown download.
 
+5. **Practice mode:** work on one question at a time. Pick one of your weak questions from past interviews, any question in a report, or a new one for a topic. You get your score and feedback right after each answer, try again as often as you like, and see your old and new scores side by side.
+
 ### How scoring works
 
 - Every question is written **together with its rubric and key points, before you answer**. Your answer is judged against that rubric, for the level you chose.
@@ -46,7 +48,7 @@ Not sure which Mac you have? Apple menu → **About This Mac**: "Apple M…" mea
 - **Nothing leaves your computer except what is sent to the AI model you choose.** There is no project server, no account, no analytics and no tracking.
 - With a local model (Ollama or LM Studio), nothing leaves your computer at all.
 - Documents are converted on your computer and the original files are never saved. Your name, email, phone number, address and profile links are removed **before** any text is sent to a model, and you can check the result.
-- Interviews, reports and settings are saved as files on your computer (in the app's data folder, or `data/` when running from the code). You can delete interviews from the History screen.
+- Interviews, reports and settings are saved as files on your computer (in the app's data folder, or `data/` when running from the code). You can delete interviews from the History screen, and practice questions from the Practice screen (they are kept when you delete their interview).
 - API keys entered on the Settings screen are kept in your system's keychain, never in a plain file.
 - The app only accepts connections from your own computer, and the screens are not allowed to contact anything but the app itself.
 
@@ -151,7 +153,7 @@ backend/app/
   documents/   PDF/DOCX/text → Markdown, OCR, removing personal details, extraction
   interview/   interview outline, question writing, the interview flow
   scoring/     scoring one question (standalone) and the final review
-  drill/       drill mode: weak questions, new questions, scored attempts
+  drill/       practice mode: weak questions, new questions, scored attempts
   reports/     the report and its Markdown version
   topics/      topic guides for the tuned topics
   prompts/     every prompt, as a Markdown file
@@ -167,7 +169,7 @@ scripts/                     start.sh (run from the code), build_desktop.sh (bui
 
 - **Version 2 (in progress):**
   - number scores in the report and history (done, in the next download);
-  - **drill mode:** practise single questions, get instant feedback and retry (the server part is done, the screens are next);
+  - practice mode: single questions with instant feedback and retries (done, in the next download);
   - **progress tracking:** see how your scores change over time.
 - **Version 3, voice:** answer by speaking, with local speech-to-text and voices.
 - More tuned topics, and a larger set of answers scored by people to keep the scorer honest.
