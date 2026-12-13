@@ -310,3 +310,39 @@ export interface Drill extends DrillSummary {
   session_id: string | null // the interview, if it still exists
   attempts: DrillAttempt[] // oldest first
 }
+
+export interface SkillTrend {
+  dimension: string
+  label: string
+  points: { interview_id: string; score: number; answers: number }[] // oldest first
+}
+
+/** Interviews that can be compared: the same topic and level. */
+export interface Track {
+  key: string
+  topic: string
+  level: Level
+  interviews: { id: string; at: string; overall_score: number; answers: number }[] // oldest first
+  skills: SkillTrend[]
+}
+
+export interface PracticeProgress {
+  questions: {
+    drill_id: string
+    question: string
+    topic: string
+    level: Level
+    start_score: number // in the interview, or else the first try
+    best_score: number
+    tries: number
+    last_at: string
+  }[]
+  tries: number
+  improved: number
+  strong: number
+}
+
+export interface Progress {
+  tracks: Track[]
+  practice: PracticeProgress
+}

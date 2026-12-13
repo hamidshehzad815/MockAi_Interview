@@ -9,6 +9,7 @@ import {
   scoreBand,
   scoreChange,
   sectionLabel,
+  signed,
   skillScore,
   splitList,
   tryCount,
@@ -54,6 +55,13 @@ describe('format', () => {
     expect([1, 2].map(tryCount)).toEqual(['1 try', '2 tries'])
   })
 
+  it('shows changes with their sign', () => {
+    expect(signed(12)).toBe('+12')
+    expect(signed(-0.5, 1)).toBe('−0.5')
+    expect(signed(0.8, 1)).toBe('+0.8')
+    expect(signed(3.6 - 3.6, 1)).toBe('±0.0')
+  })
+
   it('splits comma lists without blanks or repeats', () => {
     expect(splitList('Python, fastapi , ,python\nSQL')).toEqual(['Python', 'fastapi', 'SQL'])
   })
@@ -65,6 +73,7 @@ describe('router', () => {
     expect(parseRoute('#/history')).toEqual({ page: 'history' })
     expect(parseRoute('#/settings')).toEqual({ page: 'settings' })
     expect(parseRoute('#/practice')).toEqual({ page: 'practice' })
+    expect(parseRoute('#/progress')).toEqual({ page: 'progress' })
     expect(parseRoute('#/drill/0123456789ab')).toEqual({ page: 'drill', id: '0123456789ab' })
     expect(parseRoute('#/interview/0123456789ab')).toEqual({ page: 'interview', id: '0123456789ab' })
     expect(parseRoute('#/report/0123456789ab')).toEqual({ page: 'report', id: '0123456789ab' })

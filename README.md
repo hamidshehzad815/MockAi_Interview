@@ -4,7 +4,7 @@ An open-source, **local-first** AI mock interviewer that helps anyone practise i
 
 Pick a level and a topic, answer a realistic interview with follow-up questions, and get an honest report: a score for each skill, **quotes from your own answers** as evidence, and what to work on next.
 
-> **Status:** version 1 (text interviews) is released. Version 2 is being built: number scores and practice mode are in the code and will be in the next download (0.2.0); progress tracking is next. Voice interviews come after that.
+> **Status:** version 1 (text interviews) is released. Version 2 is being built: number scores, practice mode and progress tracking are in the code and will be in the next download (0.2.0). Voice interviews come after that.
 
 ## Download
 
@@ -33,6 +33,7 @@ Not sure which Mac you have? Apple menu → **About This Mac**: "Apple M…" mea
    - a Markdown download.
 
 5. **Practice mode:** work on one question at a time. Pick one of your weak questions from past interviews, any question in a report, or a new one for a topic. You get your score and feedback right after each answer, try again as often as you like, and see your old and new scores side by side.
+6. **Progress:** your overall score and each skill over time, as simple charts. Only interviews on the same topic and level are compared, because scores are judged for the level. It also shows how much your practiced questions improved.
 
 ### How scoring works
 
@@ -155,6 +156,7 @@ backend/app/
   scoring/     scoring one question (standalone) and the final review
   drill/       practice mode: weak questions, new questions, scored attempts
   reports/     the report and its Markdown version
+  progress.py  scores over time, per topic and level
   topics/      topic guides for the tuned topics
   prompts/     every prompt, as a Markdown file
   evals/       the scorer check
@@ -167,10 +169,10 @@ scripts/                     start.sh (run from the code), build_desktop.sh (bui
 
 ## Roadmap
 
-- **Version 2 (in progress):**
-  - number scores in the report and history (done, in the next download);
-  - practice mode: single questions with instant feedback and retries (done, in the next download);
-  - **progress tracking:** see how your scores change over time.
+- **Version 2 (built, in the next download):**
+  - number scores in the report and history;
+  - practice mode: single questions with instant feedback and retries;
+  - progress tracking: see how your scores change over time.
 - **Version 3, voice:** answer by speaking, with local speech-to-text and voices.
 - More tuned topics, and a larger set of answers scored by people to keep the scorer honest.
 

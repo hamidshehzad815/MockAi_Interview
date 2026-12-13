@@ -1,4 +1,4 @@
-// A tiny hash router: #/, #/practice, #/history, #/settings, #/interview/<id>,
+// A tiny hash router: #/, #/practice, #/progress, #/history, #/settings, #/interview/<id>,
 // #/report/<id>, #/drill/<id>.
 // Hash URLs work from the Python server without any server-side routing.
 import { useEffect, useState } from 'react'
@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 export type Route =
   | { page: 'setup' }
   | { page: 'practice' }
+  | { page: 'progress' }
   | { page: 'history' }
   | { page: 'settings' }
   | { page: 'interview'; id: string }
@@ -23,6 +24,7 @@ export function parseRoute(hash: string): Route {
   match = path.match(new RegExp(`^/drill/${ID}$`))
   if (match) return { page: 'drill', id: match[1] }
   if (path === '/practice') return { page: 'practice' }
+  if (path === '/progress') return { page: 'progress' }
   if (path === '/history') return { page: 'history' }
   if (path === '/settings') return { page: 'settings' }
   return { page: 'setup' }
@@ -34,6 +36,8 @@ export function href(route: Route): string {
       return '#/'
     case 'practice':
       return '#/practice'
+    case 'progress':
+      return '#/progress'
     case 'history':
       return '#/history'
     case 'settings':

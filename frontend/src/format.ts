@@ -138,3 +138,16 @@ export function scoreChange(original: number | null, tries: number[]): string {
 export function tryCount(n: number): string {
   return n === 1 ? '1 try' : `${n} tries`
 }
+
+/** "Nov 29, 2026" */
+export function shortDate(iso: string): string {
+  const date = new Date(iso)
+  return Number.isNaN(date.getTime()) ? iso : date.toLocaleDateString(undefined, { dateStyle: 'medium' })
+}
+
+/** A change with its sign: 12 → "+12", -0.5 → "−0.5", 0 → "±0" */
+export function signed(change: number, decimals = 0): string {
+  const size = Math.abs(change).toFixed(decimals)
+  if (Number(size) === 0) return `±${size}`
+  return `${change > 0 ? '+' : '−'}${size}`
+}

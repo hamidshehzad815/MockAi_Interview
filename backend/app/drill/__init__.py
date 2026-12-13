@@ -1,6 +1,7 @@
 """Drill mode: practise one question, get a score right away, try again."""
 
 from app.drill.drills import (
+    MASTERED_AT,
     AnswerTooShort,
     WeakQuestion,
     add_attempt,
@@ -13,6 +14,7 @@ from app.drill.drills import (
 )
 
 __all__ = [
+    "MASTERED_AT",
     "AnswerTooShort",
     "WeakQuestion",
     "add_attempt",

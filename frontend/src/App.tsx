@@ -6,6 +6,7 @@ import { DrillPage } from './pages/DrillPage'
 import { History } from './pages/History'
 import { Interview } from './pages/Interview'
 import { Practice } from './pages/Practice'
+import { ProgressPage } from './pages/Progress'
 import { ReportPage } from './pages/Report'
 import { SETTINGS_CHANGED, SettingsPage } from './pages/Settings'
 import { Setup } from './pages/Setup'
@@ -66,6 +67,13 @@ export function App() {
               Practice
             </a>
             <a
+              className={route.page === 'progress' ? 'active' : ''}
+              aria-current={route.page === 'progress' ? 'page' : undefined}
+              href={href({ page: 'progress' })}
+            >
+              Progress
+            </a>
+            <a
               className={route.page === 'history' ? 'active' : ''}
               aria-current={route.page === 'history' ? 'page' : undefined}
               href={href({ page: 'history' })}
@@ -111,6 +119,7 @@ export function App() {
         {route.page === 'setup' && <Setup />}
         {route.page === 'practice' && <Practice />}
         {route.page === 'drill' && <DrillPage key={route.id} id={route.id} />}
+        {route.page === 'progress' && <ProgressPage />}
         {route.page === 'history' && <History />}
         {route.page === 'settings' && <SettingsPage />}
         {route.page === 'interview' && <Interview key={route.id} id={route.id} />}

@@ -9,6 +9,7 @@ import type {
   InterviewView,
   Level,
   PreparedDocument,
+  Progress,
   Report,
   SessionSummary,
   SettingsInput,
@@ -107,6 +108,8 @@ export const api = {
   drillAnswer: (id: string, text: string, seconds: number | null) =>
     request<Drill>('POST', `/drills/${id}/attempts`, { text, seconds }),
   removeDrill: (id: string) => request<void>('DELETE', `/drills/${id}`),
+
+  progress: () => request<Progress>('GET', '/progress'),
 
   settings: () => request<AppSettings>('GET', '/settings'),
   saveSettings: (input: SettingsInput) => request<AppSettings>('PUT', '/settings', input),
