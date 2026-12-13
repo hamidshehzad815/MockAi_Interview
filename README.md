@@ -4,17 +4,17 @@ An open-source, **local-first** AI mock interviewer that helps anyone practise i
 
 Pick a level and a topic, answer a realistic interview with follow-up questions, and get an honest report: a score for each skill, **quotes from your own answers** as evidence, and what to work on next.
 
-> **Status:** version 1 (text interviews) is released. Version 2 is being built: number scores, practice mode, progress tracking and choosing what to be judged on are in the code and will be in the next download (0.2.0). Voice interviews come after that.
+> **Status:** version 0.2.0 is out: text interviews, number scores, practice mode, progress tracking, and choosing what to be judged on. Voice interviews come next.
 
 ## Download
 
-**Latest version: 0.1.1** · [All releases](https://github.com/hamidshehzad815/MockAi_Interview/releases)
+**Latest version: 0.2.0** · [All releases](https://github.com/hamidshehzad815/MockAi_Interview/releases)
 
 | System | Download |
 |---|---|
-| macOS, Apple silicon (M1 and newer) | [MockInterviewer-0.1.1-macos-arm64.dmg](https://github.com/hamidshehzad815/MockAi_Interview/releases/download/v0.1.1/MockInterviewer-0.1.1-macos-arm64.dmg) |
-| macOS, Intel | [MockInterviewer-0.1.1-macos-x86_64.dmg](https://github.com/hamidshehzad815/MockAi_Interview/releases/download/v0.1.1/MockInterviewer-0.1.1-macos-x86_64.dmg) |
-| Windows 10 / 11 (64-bit) | [MockInterviewer-0.1.1-windows-x64.zip](https://github.com/hamidshehzad815/MockAi_Interview/releases/download/v0.1.1/MockInterviewer-0.1.1-windows-x64.zip) |
+| macOS, Apple silicon (M1 and newer) | [MockInterviewer-0.2.0-macos-arm64.dmg](https://github.com/hamidshehzad815/MockAi_Interview/releases/download/v0.2.0/MockInterviewer-0.2.0-macos-arm64.dmg) |
+| macOS, Intel | [MockInterviewer-0.2.0-macos-x86_64.dmg](https://github.com/hamidshehzad815/MockAi_Interview/releases/download/v0.2.0/MockInterviewer-0.2.0-macos-x86_64.dmg) |
+| Windows 10 / 11 (64-bit) | [MockInterviewer-0.2.0-windows-x64.zip](https://github.com/hamidshehzad815/MockAi_Interview/releases/download/v0.2.0/MockInterviewer-0.2.0-windows-x64.zip) |
 | Linux | [Run it from the code](#run-from-the-code) |
 
 Not sure which Mac you have? Apple menu → **About This Mac**: "Apple M…" means Apple silicon, "Intel" means Intel. Then follow [Install](#install) below; it takes a minute.
@@ -170,7 +170,7 @@ scripts/                     start.sh (run from the code), build_desktop.sh (bui
 
 ## Roadmap
 
-- **Version 2 (built, in the next download):**
+- **Version 2 (released as 0.2.0):**
   - number scores in the report and history;
   - practice mode: single questions with instant feedback and retries;
   - progress tracking: see how your scores change over time;
