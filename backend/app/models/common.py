@@ -101,6 +101,17 @@ FEEDBACK_ONLY_DIMENSIONS: frozenset[Dimension] = frozenset({Dimension.CONFIDENCE
 NEVER_SCORED_DIMENSIONS: frozenset[Dimension] = frozenset({Dimension.INTEGRITY})
 
 
+# What the candidate sees.
+DIMENSION_LABELS: dict[Dimension, str] = {
+    Dimension.KNOWLEDGE: "Topic knowledge",
+    Dimension.PROBLEM_SOLVING: "Problem solving",
+    Dimension.COMMUNICATION: "Communication",
+    Dimension.BEHAVIORAL: "Behavioral examples",
+    Dimension.COLLABORATION: "Collaboration and leadership",
+    Dimension.MOTIVATION: "Motivation and fit",
+}
+
+
 def require_scored(dimension: Dimension) -> Dimension:
     if dimension not in SCORED_DIMENSIONS:
         raise ValueError(f"'{dimension.value}' is not a scored dimension")

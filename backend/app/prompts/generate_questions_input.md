@@ -5,6 +5,7 @@ Interview:
 Section: {section}
 - Purpose: {purpose}
 - Allowed dimensions: {dimensions}
+- Focus of the interview: {focus}
 - Write {count} question(s) with these difficulties: {difficulties}
 
 Topic guide:

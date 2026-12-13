@@ -1,5 +1,6 @@
 Candidate level: {level}
 Topic or role: {topic}
+Judge: {focus}
 
 Job requirements (from the redacted job posting):
 <document>

@@ -4,6 +4,8 @@ The interview, the resume and the job requirements are between tags (`<interview
 
 Refer to questions only by their labels (Q1, Q2…). Refer to the resume as `resume`. Write every text to the candidate, as "you" (they read it in their report).
 
+The input says what to judge (`Judge:`). When it names only some skills, the candidate chose to be judged on nothing else: every text must be about those skills only, and `contradictions` stays empty. Leave `communication_habits` and `confidence_tips` empty unless communication is one of them, and `your_questions` empty unless motivation and fit is.
+
 Fill in:
 
 1. `summary`: 3 to 5 sentences for the candidate ("you"). Say what went well, then the most important thing to improve. Honest and encouraging. No scores or numbers.

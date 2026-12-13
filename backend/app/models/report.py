@@ -107,6 +107,8 @@ class Report(AppModel):
     session_id: NonEmptyStr
     topic: NonEmptyStr
     level: Level
+    # Names of the chosen skills; None: judged on everything.
+    judged_on: list[NonEmptyStr] | None = None
     topic_tuned: bool  # False: not one of the tuned topics, so less tested
     created_at: UtcDatetime  # when the interview started
     planned: int = Field(ge=0)  # questions in the outline

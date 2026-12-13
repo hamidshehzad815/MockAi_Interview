@@ -4,7 +4,6 @@ import {
   answerCount,
   clock,
   duration,
-  expectedQuestions,
   redactionSummary,
   scoreBand,
   scoreChange,
@@ -101,11 +100,8 @@ describe('api errors', () => {
   })
 })
 
-describe('interview size', () => {
-  it('estimates the number of questions', () => {
-    expect(expectedQuestions('Backend developer', false)).toBe(7)
-    expect(expectedQuestions('Backend developer', true)).toBe(8)
-    expect(expectedQuestions('General behavioral', true)).toBe(6)
+describe('sections', () => {
+  it('names them', () => {
     expect(sectionLabel('core skills')).toBe('Core skills')
   })
 })

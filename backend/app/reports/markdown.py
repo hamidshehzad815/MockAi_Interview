@@ -16,6 +16,8 @@ def render_markdown(report: Report) -> str:
     level = report.level.value
     out = [f"# Interview report: {report.topic} ({level})", ""]
     out += [f"_{report.created_at:%Y-%m-%d %H:%M} UTC_", ""]
+    if report.judged_on:
+        out += [f"Judged only on: {', '.join(report.judged_on)}", ""]
     notes = list(report.notes)
     if not report.topic_tuned:
         notes.append(LESS_TESTED)

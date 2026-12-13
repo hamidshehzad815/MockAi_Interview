@@ -8,6 +8,7 @@ import type {
   InterviewSetup,
   InterviewView,
   Level,
+  Outline,
   PreparedDocument,
   Progress,
   Report,
@@ -75,6 +76,12 @@ export const api = {
   topics: () => request<Topic[]>('GET', '/topics'),
   checkTopic: (topic: string) =>
     request<TopicCheck>('GET', `/topics/check?topic=${encodeURIComponent(topic)}`),
+
+  outline: (topic: string, skills: string[], resume: boolean) => {
+    const query = new URLSearchParams({ topic, resume: String(resume) })
+    for (const skill of skills) query.append('skills', skill)
+    return request<Outline>('GET', `/outline?${query.toString()}`)
+  },
 
   uploadDocument: (file: File, docType: DocType, knownNames: string) => {
     const form = new FormData()

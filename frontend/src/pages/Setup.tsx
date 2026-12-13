@@ -2,15 +2,19 @@ import { ArrowRight, Check, Info, Lock, Minus } from 'lucide-react'
 import { type FormEvent, useEffect, useState } from 'react'
 import { api, ApiError } from '../api'
 import { DocumentUpload } from '../components/DocumentUpload'
-import { expectedQuestions, LEVELS, levelLabel } from '../format'
+import { SkillPicker } from '../components/SkillPicker'
+import { LEVELS, levelLabel } from '../format'
 import { navigate } from '../router'
-import type { Health, Level, PreparedDocument, Topic, TopicCheck } from '../types'
+import type { Health, Level, Outline, PreparedDocument, Topic, TopicCheck } from '../types'
 
 export function Setup() {
   const [level, setLevel] = useState<Level>('beginner')
   const [topic, setTopic] = useState('')
   const [topics, setTopics] = useState<Topic[]>([])
   const [check, setCheck] = useState<TopicCheck | null>(null)
+  const [everything, setEverything] = useState(true)
+  const [chosen, setChosen] = useState<string[]>([])
+  const [outline, setOutline] = useState<Outline | null>(null)
   const [resume, setResume] = useState<PreparedDocument | null>(null)
   const [job, setJob] = useState<PreparedDocument | null>(null)
   const [knownNames, setKnownNames] = useState('')
@@ -35,14 +39,37 @@ export function Setup() {
     return () => window.clearTimeout(timer)
   }, [topic])
 
+  // The server decides the outline, so the summary always shows what will happen.
+  const hasResume = resume !== null
+  useEffect(() => {
+    let current = true
+    const timer = window.setTimeout(() => {
+      api
+        .outline(topic.trim(), everything ? [] : chosen, hasResume)
+        .then((o) => current && setOutline(o))
+        .catch(() => current && setOutline(null))
+    }, 200)
+    return () => {
+      current = false
+      window.clearTimeout(timer)
+    }
+  }, [topic, everything, chosen, hasResume])
+
   const shownCheck = topic.trim() ? check : null
-  const questions = expectedQuestions(topic, resume !== null)
+  const offered = outline?.skills ?? []
+  // A topic can rule out a skill picked earlier (it stays picked if the topic changes back).
+  const judged = offered.filter((s) => s.available && chosen.includes(s.id))
+  const noSkills = !everything && judged.length === 0
   const onBusy = (busy: boolean) => setUploading((n) => n + (busy ? 1 : -1))
 
   async function start(event: FormEvent) {
     event.preventDefault()
     if (!topic.trim()) {
       setError('Enter a topic or role first.')
+      return
+    }
+    if (noSkills) {
+      setError('Choose at least one skill to be judged on.')
       return
     }
     setError(null)
@@ -55,6 +82,7 @@ export function Setup() {
         job_posting_markdown: job?.markdown ?? null,
         profile: resume?.profile ?? null,
         job: job?.job ?? null,
+        skills: everything ? null : judged.map((s) => s.id),
         options: { soft_timer: softTimer, disable_paste: disablePaste },
       })
       navigate({ page: 'interview', id: view.id })
@@ -149,6 +177,20 @@ export function Setup() {
       <section className="card stack">
         <div className="section-title">
           <span className="step">3</span>
+          <h2>What to judge</h2>
+        </div>
+        <SkillPicker
+          everything={everything}
+          onEverything={setEverything}
+          skills={offered}
+          chosen={chosen}
+          onChosen={setChosen}
+        />
+      </section>
+
+      <section className="card stack">
+        <div className="section-title">
+          <span className="step">4</span>
           <h2>Documents</h2>
           <span className="small muted">optional</span>
         </div>
@@ -184,7 +226,7 @@ export function Setup() {
 
       <section className="card stack">
         <div className="section-title">
-          <span className="step">4</span>
+          <span className="step">5</span>
           <h2>Options</h2>
         </div>
         <label className="check">
@@ -228,6 +270,14 @@ export function Setup() {
             </dd>
           </div>
           <div>
+            <dt>Judged on</dt>
+            <dd>
+              {everything && 'Everything'}
+              {noSkills && <span className="muted">Choose skills</span>}
+              {!everything && judged.map((s) => s.label).join(', ')}
+            </dd>
+          </div>
+          <div>
             <dt>Resume</dt>
             <dd>{yesNo(resume !== null)}</dd>
           </div>
@@ -237,12 +287,14 @@ export function Setup() {
           </div>
           <div>
             <dt>Questions</dt>
-            <dd>About {questions}, with follow-ups</dd>
+            <dd>{outline && !noSkills ? `About ${outline.questions}, with follow-ups` : '–'}</dd>
           </div>
           <div>
             <dt>Time</dt>
             <dd>
-              About {questions * 3}–{questions * 4} min
+              {outline && !noSkills
+                ? `About ${outline.questions * 3}–${outline.questions * 4} min`
+                : '–'}
             </dd>
           </div>
           {(softTimer || disablePaste) && (

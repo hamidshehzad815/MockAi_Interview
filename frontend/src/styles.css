@@ -634,6 +634,35 @@ textarea {
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 0.6rem;
 }
+.skill-choices {
+  border: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.6rem 1.25rem;
+}
+.skill-choices legend {
+  padding: 0;
+  margin-bottom: 0.6rem;
+}
+.skill-choices label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  cursor: pointer;
+}
+.skill-choices input {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0.2rem 0 0;
+  flex: none;
+  accent-color: var(--primary);
+}
+.skill-choices .unavailable {
+  cursor: not-allowed;
+  color: var(--text-3);
+}
 .level-option {
   position: relative;
   display: flex;

@@ -4,7 +4,7 @@ from typing import Annotated
 
 from pydantic import Field, StringConstraints, field_validator
 
-from app.models.common import AppModel, Level
+from app.models.common import AppModel, Dimension, Level, ScoredDimension
 from app.models.profile import CandidateProfile, JobRequirements
 
 Topic = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
@@ -34,7 +34,18 @@ class InterviewSetup(AppModel):
     profile: CandidateProfile | None = Field(default=None, repr=False)
     job: JobRequirements | None = Field(default=None, repr=False)
 
+    # The skills to ask about and judge; None means everything. Which ones a topic offers
+    # is decided by the outline (interview/outline.py).
+    skills: list[ScoredDimension] | None = Field(default=None, min_length=1)
+
     options: InterviewOptions = Field(default_factory=InterviewOptions)
+
+    @field_validator("skills", mode="after")
+    @classmethod
+    def _fixed_order_no_repeats(
+        cls, value: list[ScoredDimension] | None
+    ) -> list[ScoredDimension] | None:
+        return [d for d in Dimension if d in value] if value is not None else None
 
     @field_validator("resume_markdown", "job_posting_markdown", mode="before")
     @classmethod

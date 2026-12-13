@@ -4,7 +4,7 @@ An open-source, **local-first** AI mock interviewer that helps anyone practise i
 
 Pick a level and a topic, answer a realistic interview with follow-up questions, and get an honest report: a score for each skill, **quotes from your own answers** as evidence, and what to work on next.
 
-> **Status:** version 1 (text interviews) is released. Version 2 is being built: number scores, practice mode and progress tracking are in the code and will be in the next download (0.2.0). Voice interviews come after that.
+> **Status:** version 1 (text interviews) is released. Version 2 is being built: number scores, practice mode, progress tracking and choosing what to be judged on are in the code and will be in the next download (0.2.0). Voice interviews come after that.
 
 ## Download
 
@@ -22,9 +22,10 @@ Not sure which Mac you have? Apple menu → **About This Mac**: "Apple M…" mea
 ## What it does
 
 1. **Set up:** choose a level (beginner, intermediate or advanced) and any topic or role. Five common topics are tuned with topic guides: backend developer, frontend developer, data analyst, product manager and general behavioral. Other topics work too and are marked "less tested".
-2. **Add documents (optional):** your resume and a job posting (PDF, Word .docx, Markdown or text; scanned PDFs are read on your computer). You can check and correct what was understood, and see the exact text the model will get.
-3. **The interview:** a warm-up, then questions about the topic, your own experience and past situations. Up to two follow-ups per question when something important is missing. The difficulty adjusts to your answers. At the end you can ask your own questions. Optional: a timer, and "type every answer" (no pasting).
-4. **The report:**
+2. **Choose what to be judged on:** everything, or only the skills you pick: topic knowledge, problem solving, communication, behavioral examples, collaboration and leadership, motivation and fit. If you pick, the questions, scores and report are about those skills and nothing else.
+3. **Add documents (optional):** your resume and a job posting (PDF, Word .docx, Markdown or text; scanned PDFs are read on your computer). You can check and correct what was understood, and see the exact text the model will get.
+4. **The interview:** a warm-up, then questions about the topic, your own experience and past situations (or only about the skills you picked). Up to two follow-ups per question when something important is missing. The difficulty adjusts to your answers. At the end you can ask your own questions. Optional: a timer, and "type every answer" (no pasting).
+5. **The report:**
    - a short summary and the **top 3 things to work on**;
    - an **overall score out of 100**, and a score out of 5 with a band (Weak, Needs work, Solid, Strong, Excellent) for each skill, each with **quotes from your answers**;
    - your level in each area of the topic, compared with the level you chose;
@@ -32,8 +33,8 @@ Not sure which Mac you have? Apple menu → **About This Mac**: "Apple M…" mea
    - for every question: what was good, what was missing, what you only said after being asked, and a stronger answer;
    - a Markdown download.
 
-5. **Practice mode:** work on one question at a time. Pick one of your weak questions from past interviews, any question in a report, or a new one for a topic. You get your score and feedback right after each answer, try again as often as you like, and see your old and new scores side by side.
-6. **Progress:** your overall score and each skill over time, as simple charts. Only interviews on the same topic and level are compared, because scores are judged for the level. It also shows how much your practiced questions improved.
+6. **Practice mode:** work on one question at a time. Pick one of your weak questions from past interviews, any question in a report, or a new one for a topic. You get your score and feedback right after each answer, try again as often as you like, and see your old and new scores side by side.
+7. **Progress:** your overall score and each skill over time, as simple charts. Only interviews on the same topic, level and skills are compared, because scores are judged for the level. It also shows how much your practiced questions improved.
 
 ### How scoring works
 
@@ -172,7 +173,8 @@ scripts/                     start.sh (run from the code), build_desktop.sh (bui
 - **Version 2 (built, in the next download):**
   - number scores in the report and history;
   - practice mode: single questions with instant feedback and retries;
-  - progress tracking: see how your scores change over time.
+  - progress tracking: see how your scores change over time;
+  - choose what to be judged on, and get questions only about that.
 - **Version 3, voice:** answer by speaking, with local speech-to-text and voices.
 - More tuned topics, and a larger set of answers scored by people to keep the scorer honest.
 

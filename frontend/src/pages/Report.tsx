@@ -158,6 +158,9 @@ export function ReportPage({ id }: { id: string }) {
           <h1>
             {report.topic} <span className="muted">({levelLabel(report.level)})</span>
           </h1>
+          {report.judged_on && (
+            <p className="small muted">Judged only on: {report.judged_on.join(', ')}</p>
+          )}
         </div>
         <div className="row">
           <a className="button secondary" href={api.reportMarkdownUrl(id)} download>
@@ -228,8 +231,8 @@ export function ReportPage({ id }: { id: string }) {
         <section className="stack">
           <h2>How you did</h2>
           <p className="small muted">
-            Each score is the average over your answers (the warm-up isn't counted), backed by
-            quotes from them.
+            Each score is the average over your answers
+            {!report.judged_on && " (the warm-up isn't counted)"}, backed by quotes from them.
           </p>
           <div className="skills card">
             {report.dimensions.map((d) => (

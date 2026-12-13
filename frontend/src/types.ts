@@ -93,7 +93,21 @@ export interface InterviewSetup {
   job_posting_markdown?: string | null
   profile?: CandidateProfile | null
   job?: JobRequirements | null
+  skills: string[] | null // judge only these; null: everything
   options: InterviewOptions
+}
+
+export interface SkillOption {
+  id: string
+  label: string
+  available: boolean // false: this topic can't test it
+}
+
+/** What an interview would look like, for the setup screen. */
+export interface Outline {
+  questions: number
+  sections: { name: string; questions: number }[]
+  skills: SkillOption[]
 }
 
 export interface Message {
@@ -207,6 +221,7 @@ export interface Report {
   session_id: string
   topic: string
   level: Level
+  judged_on: string[] | null // the chosen skills; null: everything
   topic_tuned: boolean
   created_at: string
   planned: number
@@ -317,11 +332,12 @@ export interface SkillTrend {
   points: { interview_id: string; score: number; answers: number }[] // oldest first
 }
 
-/** Interviews that can be compared: the same topic and level. */
+/** Interviews that can be compared: the same topic, level and chosen skills. */
 export interface Track {
   key: string
   topic: string
   level: Level
+  judged_on: string[] | null // the chosen skills; null: everything
   interviews: { id: string; at: string; overall_score: number; answers: number }[] // oldest first
   skills: SkillTrend[]
 }

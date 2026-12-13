@@ -25,7 +25,7 @@ Work in this order:
    - collaboration: how well the story shows working with others or leading (judge only how it is told);
    - motivation: specific, genuine reasons, not generic phrases.
 
-3. `strengths` and `gaps`: short, specific points about this answer.
+3. `strengths` and `gaps`: short, specific points about this answer, only about the dimensions you were asked to score.
 
 4. `better_answer`: a model answer for this level, 3 to 6 sentences, in the candidate's voice, covering the key points they missed.
 

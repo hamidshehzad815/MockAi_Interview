@@ -53,7 +53,7 @@ export function ProgressPage() {
       )}
 
       {tracks.length > 1 && (
-        <div className="chips" role="group" aria-label="Topic and level">
+        <div className="chips" role="group" aria-label="Topic, level and skills">
           {tracks.map((t) => (
             <button
               type="button"
@@ -62,7 +62,8 @@ export function ProgressPage() {
               aria-pressed={t === track}
               onClick={() => setChosen(t.key)}
             >
-              {t.topic} · {levelLabel(t.level)} ({t.interviews.length})
+              {t.topic} · {levelLabel(t.level)}
+              {t.judged_on && ` · only ${t.judged_on.join(', ').toLowerCase()}`} ({t.interviews.length})
             </button>
           ))}
         </div>
@@ -87,7 +88,9 @@ function TrackView({ track }: { track: Track }) {
           <div>
             <h2>Overall score</h2>
             <p className="small muted">
-              {track.topic} · {levelLabel(track.level)} · {interviews.length}{' '}
+              {track.topic} · {levelLabel(track.level)}
+              {track.judged_on && ` · judged only on ${track.judged_on.join(', ').toLowerCase()}`} ·{' '}
+              {interviews.length}{' '}
               {interviews.length === 1 ? 'interview' : 'interviews'}
             </p>
           </div>
@@ -123,7 +126,8 @@ function TrackView({ track }: { track: Track }) {
         ) : (
           <p className="notice-plain small">
             One interview so far. Do another one on {track.topic} at the{' '}
-            {levelLabel(track.level).toLowerCase()} level to see how your scores change.
+            {levelLabel(track.level).toLowerCase()} level{track.judged_on && ', with the same skills,'}{' '}
+            to see how your scores change.
           </p>
         )}
         {before && (

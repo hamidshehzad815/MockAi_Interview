@@ -15,10 +15,12 @@ import re
 
 from pydantic import BaseModel
 
+from app.interview.outline import skill_names
 from app.llm import LLMError, LLMProvider
 from app.models import (
     AreaEstimate,
     Contradiction,
+    Dimension,
     FinalReview,
     Level,
     QuestionThread,
@@ -121,6 +123,7 @@ def build_prompt(session: Session, labels: dict[str, QuestionThread]) -> str:
     return load_prompt("final_review_input").format(
         level=setup.level.value,
         topic=setup.topic,
+        focus=f"only {skill_names(setup.skills)}" if setup.skills else "everything",
         job=setup.job.model_dump_json(exclude_none=True) if setup.job else "(none)",
         resume=resume or "(none)",
         questions="\n\n".join(
@@ -165,14 +168,19 @@ def from_draft(
     summary = _text(draft.summary)
     if summary is None:
         raise ReviewError("The final review came back without a summary")
+    skills = session.setup.skills  # None: everything. Otherwise nothing else is judged.
+    communication = skills is None or Dimension.COMMUNICATION in skills
+    motivation = skills is None or Dimension.MOTIVATION in skills
     return FinalReview(
         summary=summary,
-        contradictions=_contradictions(draft, session, labels),
+        contradictions=_contradictions(draft, session, labels) if skills is None else [],
         recurring_gaps=_gaps(draft, labels),
-        communication_habits=_texts(draft.communication_habits, MAX_HABITS),
+        communication_habits=(
+            _texts(draft.communication_habits, MAX_HABITS) if communication else []
+        ),
         area_levels=_areas(draft, session.setup.level, labels),
-        your_questions=_text(draft.your_questions),
-        confidence_tips=_texts(draft.confidence_tips, MAX_TIPS),
+        your_questions=_text(draft.your_questions) if motivation else None,
+        confidence_tips=_texts(draft.confidence_tips, MAX_TIPS) if communication else [],
         top_three=_texts(draft.top_three, 3),
     )
 

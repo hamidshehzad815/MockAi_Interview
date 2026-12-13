@@ -1,8 +1,9 @@
 """Progress: how scores change over interviews and practice. Plain code, no LLM.
 
-- Scores are judged for a level, so only interviews on the same topic **and** level are
-  compared. Each such group is a track. Different names of one tuned topic ("React
-  developer", "Frontend developer") are the same topic.
+- Scores are judged for a level, and an interview can be about some skills only, so only
+  interviews with the same topic, level **and** chosen skills are compared. Each such
+  group is a track. Different names of one tuned topic ("React developer", "Frontend
+  developer") are the same topic.
 - Everything uses the numbers the report shows (see reports/builder.py), and only
   finished interviews with a score count.
 """
@@ -38,11 +39,12 @@ class InterviewPoint(BaseModel):
 
 
 class Track(BaseModel):
-    """Interviews that can be compared: the same topic and level."""
+    """Interviews that can be compared: the same topic, level and chosen skills."""
 
     key: str
     topic: str
     level: Level
+    judged_on: list[str] | None  # names of the chosen skills; None: everything
     interviews: list[InterviewPoint]  # oldest first
     skills: list[SkillTrend]
 
@@ -93,7 +95,8 @@ def _tracks(sessions: list[Session]) -> list[Track]:
             continue  # scores stay hidden until the interview is finished
         report = build_report(session)
         if report.overall_score is not None:
-            key = f"{_topic(report.topic)[0]}/{report.level.value}"
+            skills = "+".join(session.setup.skills or ["everything"])
+            key = f"{_topic(report.topic)[0]}/{report.level.value}/{skills}"
             groups.setdefault(key, []).append(report)
 
     tracks = [
@@ -101,6 +104,7 @@ def _tracks(sessions: list[Session]) -> list[Track]:
             key=key,
             topic=_topic(reports[-1].topic)[1],
             level=reports[-1].level,
+            judged_on=reports[-1].judged_on,
             interviews=[
                 InterviewPoint(
                     id=r.session_id,

@@ -12,7 +12,7 @@ from collections.abc import Iterable
 from pydantic import BaseModel
 
 from app.interview.errors import PlanningError
-from app.interview.outline import SECTION_PURPOSE
+from app.interview.outline import section_purpose, skill_names
 from app.llm import LLMError, LLMProvider
 from app.models import (
     Dimension,
@@ -107,7 +107,8 @@ async def generate_section(
         level_description=LEVEL_DESCRIPTION[setup.level],
         topic=setup.topic,
         section=section.name,
-        purpose=SECTION_PURPOSE.get(section.name, section.name),
+        purpose=section_purpose(plan, section.name),
+        focus=_focus(setup),
         dimensions=", ".join(d.value for d in section.dimensions),
         count=pool_size(section),
         difficulties=", ".join(str(d) for d in difficulty_spread(section)),
@@ -133,6 +134,18 @@ async def generate_section(
         plan.add_question(question)
     logger.debug("planned section=%s questions=%d", section.name, len(questions))
     return questions
+
+
+NO_FOCUS = "(none: the interview covers everything)"
+
+
+def _focus(setup: InterviewSetup) -> str:
+    if setup.skills is None:
+        return NO_FOCUS
+    return (
+        f"only {skill_names(setup.skills)}. The candidate chose to be judged on nothing else, "
+        "so the question, its rubric and its key points must be about this alone."
+    )
 
 
 def _as_json(model: BaseModel | None) -> str:

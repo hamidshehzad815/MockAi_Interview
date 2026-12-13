@@ -13,6 +13,14 @@ For each question also write:
 - `dimensions`: which of the allowed dimensions this question really tests;
 - `difficulty`: the difficulty you aimed for.
 
+When the interview has a focus, the candidate is judged on those skills and nothing else. Write questions that show the skill directly, and write the rubric and key points about the skill too:
+- topic knowledge: concepts, how things work and why;
+- problem solving: a situation with something to find out, choose or weigh (a cause, options, trade-offs, constraints). A question with one textbook answer ("how do you store passwords?") tests knowledge, so don't use it here. Key points are about the reasoning: clarifying, comparing options, checking the result;
+- communication: something to explain to a specific listener. Key points are about being clear, relevant and well structured;
+- behavioral examples: a real past situation, what the candidate did themselves, and how it ended;
+- collaboration and leadership: working with others, disagreement, helping or leading, in a real past situation;
+- motivation and fit: reasons, interests and goals.
+
 Using the topic guide (between `<guide>` tags, when there is one):
 - Spread the core questions over different key areas of the guide instead of asking about one area twice.
 - Use its level notes to set what weak, solid and excellent mean, and its "strong answers include" list for the key points.

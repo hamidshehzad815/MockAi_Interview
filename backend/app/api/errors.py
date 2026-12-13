@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 
 from app.documents import DocumentError, DocumentTooLarge
 from app.drill import AnswerTooShort
-from app.interview.errors import InvalidMove, PlanningError
+from app.interview.errors import InvalidMove, InvalidSkills, PlanningError
 from app.llm import LLMError, LLMNotConfigured
 from app.scoring import ReviewError, ScoringError
 from app.storage import DrillNotFound, InvalidId, NotFound, SessionNotFound, Unreadable
@@ -26,6 +26,7 @@ _STATUS: list[tuple[type[Exception], int]] = [
     (DocumentTooLarge, 413),
     (DocumentError, 422),
     (AnswerTooShort, 422),
+    (InvalidSkills, 422),
     (LLMNotConfigured, 503),
     (PlanningError, 503),
     (ReviewError, 503),

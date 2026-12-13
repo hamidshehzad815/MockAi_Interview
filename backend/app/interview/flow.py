@@ -57,7 +57,7 @@ R = TypeVar("R")
 S = SessionState
 INTERVIEW_STATES = {S.WARM_UP, S.QUESTION, S.FOLLOW_UP}
 ALLOWED_MOVES: dict[SessionState, set[SessionState]] = {
-    S.PREPARING: {S.WARM_UP},
+    S.PREPARING: {S.WARM_UP, S.QUESTION},
     S.WARM_UP: {S.QUESTION, S.CANDIDATE_QUESTIONS, S.CLOSING},
     S.QUESTION: {S.QUESTION, S.FOLLOW_UP, S.CANDIDATE_QUESTIONS, S.CLOSING},
     S.FOLLOW_UP: {S.QUESTION, S.FOLLOW_UP, S.CANDIDATE_QUESTIONS, S.CLOSING},
@@ -81,6 +81,7 @@ SECTION_INTROS = {
     outline.BEHAVIORAL: "Now a few questions about situations from your past.",
     outline.MOTIVATION: "One last question about what you're looking for.",
 }
+MOTIVATION_INTRO = "Now a couple of questions about what you're looking for."
 ASK_FOR_QUESTIONS = (
     "That's all the questions I have. Do you have any questions for me about the role or the work?"
 )
@@ -144,29 +145,34 @@ class InterviewEngine:
         store: SessionStore,
         **options: object,
     ) -> tuple["InterviewEngine", InterviewerTurn]:
-        """Create the session, prepare the warm-up question and greet the candidate.
+        """Create the session, prepare the first question and greet the candidate.
 
-        Raises `PlanningError` if the first question can't be prepared.
+        Raises `PlanningError` if the first question can't be prepared, and
+        `InvalidSkills` if a chosen skill can't be tested with the topic.
         """
+        plan = outline.build_outline(setup)
         session = Session(setup=setup)
         engine = cls(session, llm, store, **options)  # type: ignore[arg-type]
         engine._avoid = store.past_questions(setup.topic, setup.level)
-        session.plan = outline.build_outline(setup)
+        session.plan = plan
         store.save(session)
 
-        await engine._ensure_section(outline.WARM_UP)
+        first = plan.sections[0].name  # the warm-up or the opening: a single question
+        await engine._ensure_section(first)
         if engine.background:
             engine.prepare_ahead()
         question = await engine._pick_next_question()
         if question is None:
             raise PlanningError("The first question could not be prepared. Try again.")
-        engine._move(S.WARM_UP)
+        engine._move(S.WARM_UP if first == outline.WARM_UP else S.QUESTION)
         thread = engine._open_thread(question)
         total = sum(s.question_count for s in session.plan.sections)
+        focus = f", focused on {outline.skill_names(setup.skills)}" if setup.skills else ""
         greeting = (
             f"Hello, and thanks for joining. This is {_article(setup.level.value)} "
             f"{setup.level.value} mock interview for "
-            f"{setup.topic}. I'll ask you about {total} questions, sometimes with a follow-up. "
+            f"{setup.topic}{focus}. I'll ask you about {total} questions, "
+            "sometimes with a follow-up. "
             "Take your time and answer as you would in a real interview. Let's start. "
         )
         return engine, engine._say(greeting + question.text, thread.id)
@@ -307,12 +313,23 @@ class InterviewEngine:
             self.session.current_thread_id = None
             self._move(S.CANDIDATE_QUESTIONS)
             return self._say(f"{thanks} {ASK_FOR_QUESTIONS}")
-        intro = ""
-        if previous is None or previous.question.section != question.section:
-            intro = SECTION_INTROS.get(question.section, "").format(topic=self.session.setup.topic)
+        intro = self._section_intro(question.section, previous)
         self._move(S.QUESTION)
         thread = self._open_thread(question)
         return self._say(" ".join(p for p in (thanks, intro, question.text) if p), thread.id)
+
+    def _section_intro(self, section: str, previous: QuestionThread | None) -> str:
+        before = previous.question.section if previous else None
+        # The opening is already a question of the next section's kind.
+        if section == before or before == outline.OPENING:
+            return ""
+        plan = self.session.plan
+        count = (
+            next((s.question_count for s in plan.sections if s.name == section), 1) if plan else 1
+        )
+        if section == outline.MOTIVATION and count > 1:
+            return MOTIVATION_INTRO
+        return SECTION_INTROS.get(section, "").format(topic=self.session.setup.topic)
 
     async def _decide_follow_up(self, thread: QuestionThread) -> FollowUp | None:
         question = thread.question

@@ -26,6 +26,7 @@ from app.models import (
     DimensionResult,
     DimensionScore,
     Evidence,
+    InterviewSetup,
     KeyPointStatus,
     Level,
     QuestionFeedback,
@@ -34,17 +35,10 @@ from app.models import (
     Session,
     ThreadScore,
 )
+from app.models.common import DIMENSION_LABELS
 from app.models.report import MAX_CONFIDENCE_TIPS, MAX_EVIDENCE
 from app.topics import find_topic
 
-DIMENSION_LABELS: dict[Dimension, str] = {
-    Dimension.KNOWLEDGE: "Topic knowledge",
-    Dimension.PROBLEM_SOLVING: "Problem solving",
-    Dimension.COMMUNICATION: "Communication",
-    Dimension.BEHAVIORAL: "Behavioral examples",
-    Dimension.COLLABORATION: "Collaboration and leadership",
-    Dimension.MOTIVATION: "Motivation and fit",
-}
 # The order dimensions are shown in.
 DIMENSION_ORDER = [d for d in Dimension if d in SCORED_DIMENSIONS]
 QUOTES_PER_EVIDENCE = 2
@@ -62,6 +56,7 @@ def build_report(session: Session) -> Report:
         session_id=session.id,
         topic=session.setup.topic,
         level=session.setup.level,
+        judged_on=judged_on(session.setup),
         topic_tuned=find_topic(session.setup.topic) is not None,
         created_at=session.created_at,
         planned=planned,
@@ -81,6 +76,13 @@ def build_report(session: Session) -> Report:
         top_three=top_three or fallback_top_three(dimensions, session, threads),
         notes=_notes(session, threads, planned),
     )
+
+
+def judged_on(setup: InterviewSetup) -> list[str] | None:
+    """The names of the chosen skills (None: everything)."""
+    if setup.skills is None:
+        return None
+    return [DIMENSION_LABELS[d] for d in DIMENSION_ORDER if d in setup.skills]
 
 
 # --- numbers -------------------------------------------------------------------------
@@ -273,6 +275,9 @@ def _unique(texts: list[str], limit: int) -> list[str]:
 
 
 def _confidence_tips(session: Session, threads: list[QuestionThread]) -> list[str]:
+    skills = session.setup.skills
+    if skills is not None and Dimension.COMMUNICATION not in skills:
+        return []  # about how answers come across, which wasn't chosen
     tips = list(session.review.confidence_tips) if session.review else []
     for thread in threads:
         score = session.score_for(thread.id)
